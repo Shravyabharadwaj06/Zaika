@@ -1,12 +1,7 @@
-torch
-transformers
-datasets
-peft
-accelerate
-scikit-learn
-pandas
 fastapi
-uvicorn[standard]
+uvicorn
 pydantic
-wandb
+python-dotenv
+google-genai
 pytest
+httpx
