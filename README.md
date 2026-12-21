@@ -57,7 +57,7 @@ See [`docs/architecture.md`](docs/architecture.md) for diagrams, state machine a
 | `tests/backend/` | Person A | pytest suite (65 tests) including 18 conversation scenarios |
 | `tests/conversations/` | Both | Shared conversation fixtures in JSON (one per scenario) |
 | `docs/` | Both | Architecture, API contract, intent schema, setup, demo script, git workflow |
-| `scripts/` | Person A | `setup.sh`, `run_all.sh`, `seed_data.sh`, `generate_mock_data.py` |
+| `scripts/` | Person A | `setup.sh`, `run_all.sh`, `seed_data.sh`, `generate_mock_data.py`, `smoke_http.py` |
 | `.github/workflows/ci.yml`, `render.yaml`, `frontend/vercel.json` | Person A | GitHub Actions CI, Render Blueprint (backend + model), Vercel SPA config |
 
 ---
@@ -147,7 +147,12 @@ cd frontend && npm run build
 
 - **Backend: 65 passed** — pricing rules, REST + WebSocket API, dialogue guardrails, NLU fallback behaviour, and 18 conversation fixtures (`tests/conversations/*.json`).
 - **Frontend build:** `tsc --noEmit && vite build` passes cleanly.
-- **Live smoke/E2E:** driven through a real headless Chrome over the Vite dev server and WebSocket channel — full voice order in English, voice tracking, option-card → restaurant → cart → checkout → tracking touch flow, and the "vague answer must not place the order" guard.
+- **Boot smoke in CI (`smoke` job):** after tests and build pass, CI starts the real backend (uvicorn on `:8000`) and frontend (Vite dev server on `:5173`), then runs `python scripts/smoke_http.py` over real HTTP — health, catalogue, session start, the English happy-path conversation (search → option → quantity → COD → address → bill read-out → explicit yes → order `ZK-…` placed → cart emptied), tracking timeline, app shell and the `/api` proxy. Run it locally against `scripts/run_all.sh` with:
+  ```bash
+  FRONTEND_URL=http://127.0.0.1:5173 backend/.venv/bin/python scripts/smoke_http.py
+  ```
+  The workflow can also be triggered by hand from the Actions tab (`workflow_dispatch`).
+- **Manual E2E:** driven through a real headless Chrome over the Vite dev server and WebSocket channel — full voice order in English, voice tracking, option-card → restaurant → cart → checkout → tracking touch flow, and the "vague answer must not place the order" guard.
 
 See [`tests/README.md`](tests/README.md).
 

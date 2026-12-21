@@ -38,7 +38,7 @@ git push -u origin feature/<area>-<short-name>
 # open PR → review → merge into main
 ```
 
-Checks before opening/pushing a PR (also run in CI by `.github/workflows/ci.yml` on every PR and push to `main`):
+Checks before opening/pushing a PR (also run in CI by `.github/workflows/ci.yml` on every PR, push to `main`, and manual `workflow_dispatch` — the `smoke` job boots backend + frontend and replays an order via `scripts/smoke_http.py`):
 
 ```bash
 backend/.venv/bin/python -m pytest tests/backend -q      # 65 passed
