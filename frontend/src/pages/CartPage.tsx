@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { BillBreakdown } from "../components/BillBreakdown";
+import { CartIcon, MicIcon } from "../components/Icons";
 import { useApp } from "../state/AppContext";
 
 export function CartPage() {
@@ -30,9 +31,9 @@ export function CartPage() {
 
       {lines.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-orange-200 bg-white px-6 py-14 text-center">
-          <p className="text-5xl" aria-hidden>
-            🛒
-          </p>
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-orange-50 text-swiggy" aria-hidden>
+            <CartIcon width={30} height={30} />
+          </span>
           <h2 className="mt-3 text-xl font-extrabold text-slate-900">Your cart is empty</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
             Tap the mic and say something like “idli under 100”, or browse the restaurants.
@@ -126,9 +127,12 @@ export function CartPage() {
             >
               Proceed to checkout →
             </Link>
-            <p className="rounded-2xl bg-orange-50 px-3.5 py-2.5 text-xs leading-relaxed text-orange-800">
-              🎙 You can also finish purely by voice: say “cash on delivery”, confirm the address, hear the full
-              bill and say “yes”.
+            <p className="flex items-start gap-2 rounded-2xl bg-orange-50 px-3.5 py-2.5 text-xs leading-relaxed text-orange-800">
+              <MicIcon width={15} height={15} className="mt-0.5 shrink-0" aria-hidden />
+              <span>
+                You can also finish purely by voice: say “cash on delivery”, confirm the address, hear the full
+                bill and say “yes”.
+              </span>
             </p>
           </aside>
         </div>

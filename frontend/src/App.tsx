@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Header } from "./components/Header";
+import { MicIcon, UtensilsIcon } from "./components/Icons";
 import { VoicePanel } from "./components/VoicePanel";
 import { CartPage } from "./pages/CartPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
@@ -11,8 +12,8 @@ import { useApp } from "./state/AppContext";
 function Booting() {
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center gap-4 px-6 text-center">
-      <span className="flex h-16 w-16 animate-pulse items-center justify-center rounded-3xl bg-swiggy text-3xl text-white shadow-panel" aria-hidden>
-        🎙
+      <span className="flex h-16 w-16 animate-pulse items-center justify-center rounded-3xl bg-swiggy text-white shadow-panel" aria-hidden>
+        <MicIcon width={30} height={30} />
       </span>
       <div>
         <p className="text-lg font-extrabold text-slate-900">Starting Zaika…</p>
@@ -37,9 +38,9 @@ export default function App() {
       <main id="main" className="min-h-[60vh]">
         {!ready && bootError ? (
           <div className="mx-auto max-w-xl px-4 py-16 text-center">
-            <p className="text-5xl" aria-hidden>
-              🍽️
-            </p>
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-orange-50 text-swiggy" aria-hidden>
+              <UtensilsIcon width={30} height={30} />
+            </span>
             <h1 className="mt-3 text-xl font-extrabold text-slate-900">Zaika cannot reach its kitchen backend</h1>
             <p role="alert" className="mt-2 text-sm text-slate-600">
               {bootError}

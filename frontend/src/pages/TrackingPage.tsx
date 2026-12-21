@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { BillBreakdown } from "../components/BillBreakdown";
-import { CheckIcon } from "../components/Icons";
+import { CheckIcon, ScooterIcon } from "../components/Icons";
 import { useApp } from "../state/AppContext";
 import type { Order } from "../types";
 
@@ -85,9 +85,9 @@ export function TrackingPage() {
   if (!activeId || (!order && error)) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-14 text-center">
-        <p className="text-5xl" aria-hidden>
-          🛵
-        </p>
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-orange-50 text-swiggy" aria-hidden>
+          <ScooterIcon width={30} height={30} />
+        </span>
         <h1 className="mt-3 text-xl font-extrabold text-slate-900">
           {activeId ? "We could not find that order" : "No active order yet"}
         </h1>
@@ -146,7 +146,13 @@ export function TrackingPage() {
           }`}
           aria-live="polite"
         >
-          {delivered ? "Delivered ✓" : `ETA ${order.eta_minutes} min`}
+          {delivered ? (
+            <span className="inline-flex items-center gap-1.5">
+              <CheckIcon width={15} height={15} /> Delivered
+            </span>
+          ) : (
+            `ETA ${order.eta_minutes} min`
+          )}
         </span>
       </div>
 
