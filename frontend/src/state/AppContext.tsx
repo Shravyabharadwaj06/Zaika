@@ -273,7 +273,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setNeedsTextInput(false);
       setVoiceState("thinking");
       if (text) pushMessage("user", text);
-      else pushMessage("user", "🎤 (voice)");
+      else pushMessage("user", "Voice input");
 
       const ws = wsRef.current;
       if (ws && ws.readyState === WebSocket.OPEN) {

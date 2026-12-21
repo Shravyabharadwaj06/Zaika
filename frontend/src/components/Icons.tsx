@@ -123,3 +123,56 @@ export function ClockIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function UtensilsIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M7 3v5" />
+      <path d="M5 3v3a2 2 0 0 0 4 0V3" />
+      <path d="M7 8v13" />
+      <path d="M16 3c1.7 1.6 2.5 4 2.5 7 0 1.7-.8 2.9-2 3.5V21" />
+      <path d="M16 3v7" />
+    </svg>
+  );
+}
+
+export function ReceiptIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M6 3h12v18l-2.5-1.5L13 21l-2.5-1.5L8 21l-2-1.5V3z" />
+      <path d="M9 8h6M9 12h6M9 16h3" />
+    </svg>
+  );
+}
+
+export function CardIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 10h18" />
+      <path d="M7 15h4" />
+    </svg>
+  );
+}
+
+export function CashIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3" y="6" width="18" height="12" rx="2" />
+      <circle cx="12" cy="12" r="2.5" />
+      <path d="M6 9.5v5M18 9.5v5" />
+    </svg>
+  );
+}
+
+export function ScooterIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="5.5" cy="17" r="3" />
+      <circle cx="18.5" cy="17" r="3" />
+      <path d="M8.5 17h6l-1.5-8h-3" />
+      <path d="M13 9h4l2 8" />
+      <path d="M15.5 6h2.5" />
+    </svg>
+  );
+}

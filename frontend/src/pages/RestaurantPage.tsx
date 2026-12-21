@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { MenuItem, RestaurantWithMenu } from "../types";
-import { ChevronIcon, StarIcon } from "../components/Icons";
+import { CheckIcon, ChevronIcon, ClockIcon, MicIcon, StarIcon, UtensilsIcon } from "../components/Icons";
+import { restaurantImage } from "../components/RestaurantCard";
 
 function VegMark({ veg }: { veg: boolean }) {
   return (
@@ -110,9 +111,9 @@ export function RestaurantPage() {
   if (error || !restaurant) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-14 text-center">
-        <p className="text-4xl" aria-hidden>
-          🍽️
-        </p>
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-orange-50 text-swiggy" aria-hidden>
+          <UtensilsIcon width={30} height={30} />
+        </span>
         <h1 className="mt-3 text-xl font-extrabold text-slate-900">Restaurant not available</h1>
         <p className="mt-1 text-sm text-slate-500">{error ?? "We could not find that restaurant."}</p>
         <Link
@@ -136,10 +137,15 @@ export function RestaurantPage() {
       </button>
 
       <section className="overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-card">
-        <div className="relative flex h-36 items-center justify-center bg-gradient-to-br from-orange-400 via-amber-300 to-yellow-200 sm:h-44">
-          <span className="text-7xl drop-shadow" aria-hidden>
-            🍛
-          </span>
+        <div className="relative h-36 overflow-hidden bg-mist sm:h-44">
+          <img
+            src={restaurantImage(restaurant)}
+            alt=""
+            loading="eager"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+          <span className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" aria-hidden />
           <span className="absolute right-4 top-4 flex items-center gap-1 rounded-xl bg-emerald-600 px-2 py-1 text-sm font-extrabold text-white shadow">
             <StarIcon width={14} height={14} /> {restaurant.rating.toFixed(1)}
           </span>
@@ -156,7 +162,9 @@ export function RestaurantPage() {
               </p>
             </div>
             <div className="rounded-2xl bg-swiggy-light px-4 py-2 text-center">
-              <p className="text-lg font-extrabold text-swiggy-dark">⏱ {restaurant.delivery_time_min} min</p>
+              <p className="flex items-center justify-center gap-1.5 text-lg font-extrabold text-swiggy-dark">
+                <ClockIcon width={17} height={17} aria-hidden /> {restaurant.delivery_time_min} min
+              </p>
               <p className="text-[11px] font-medium text-slate-500">delivery time</p>
             </div>
           </div>
@@ -165,8 +173,9 @@ export function RestaurantPage() {
               ● Pure vegetarian kitchen
             </p>
           )}
-          <p className="mt-3 rounded-2xl bg-slate-50 px-3.5 py-2 text-sm text-slate-600">
-            🎙 Ask Zaika about this menu: “what is good here?” or “add two masala dosa”.
+          <p className="mt-3 flex items-start gap-2 rounded-2xl bg-slate-50 px-3.5 py-2 text-sm text-slate-600">
+            <MicIcon width={16} height={16} className="mt-0.5 shrink-0" aria-hidden />
+            <span>Ask Zaika about this menu: “what is good here?” or “add two masala dosa”.</span>
           </p>
         </div>
       </section>
@@ -253,9 +262,15 @@ export function RestaurantPage() {
                           disabled={cartBusy || !item.in_stock}
                           onClick={() => void handleAdd(item)}
                           aria-label={`Add ${item.name} to cart`}
-                          className="min-h-[44px] min-w-[104px] rounded-xl border-2 border-swiggy bg-white px-4 text-sm font-extrabold text-swiggy transition hover:bg-swiggy hover:text-white disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-swiggy"
+                          className="inline-flex min-h-[44px] min-w-[104px] items-center justify-center gap-1 rounded-xl border-2 border-swiggy bg-white px-4 text-sm font-extrabold text-swiggy transition hover:bg-swiggy hover:text-white disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-swiggy"
                         >
-                          {justAdded === item.id ? "Added ✓" : "ADD"}
+                          {justAdded === item.id ? (
+                            <>
+                              <CheckIcon width={15} height={15} /> Added
+                            </>
+                          ) : (
+                            "ADD"
+                          )}
                         </button>
                       )}
                     </div>

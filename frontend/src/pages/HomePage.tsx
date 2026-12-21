@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { RestaurantCard, TopChainCard } from "../components/RestaurantCard";
-import { ChevronIcon, MicIcon, SearchIcon } from "../components/Icons";
+import { ChevronIcon, CheckIcon, CloseIcon, MicIcon, SearchIcon } from "../components/Icons";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { Category, Restaurant } from "../types";
@@ -37,23 +37,6 @@ const CATEGORY_PHOTOS: [RegExp, string][] = [
   [/udupi/i, "udupi"],
 ];
 
-const CATEGORY_EMOJI: [RegExp, string][] = [
-  [/biryani/i, "🍛"],
-  [/pizza|italian/i, "🍕"],
-  [/fast food/i, "🍔"],
-  [/chinese|asian/i, "🍜"],
-  [/north indian|punjabi|mughlai/i, "🍲"],
-  [/south indian|udupi/i, "🥘"],
-  [/roll/i, "🌯"],
-  [/dessert|bakery/i, "🍰"],
-  [/beverage|juice/i, "🥤"],
-  [/breakfast|tiffin/i, "🥞"],
-  [/snack/i, "🍟"],
-  [/home style|meals|thali/i, "🍱"],
-  [/street food/i, "🌮"],
-  [/seafood|coastal/i, "🦐"],
-];
-
 type SortKey = "relevance" | "rating" | "delivery" | "cost";
 type CostBand = "all" | "under300" | "300to600";
 
@@ -67,11 +50,6 @@ const SORT_LABELS: Record<SortKey, string> = {
 function categorySlug(name: string): string | null {
   for (const [pattern, slug] of CATEGORY_PHOTOS) if (pattern.test(name)) return slug;
   return null;
-}
-
-function categoryEmoji(name: string): string {
-  for (const [pattern, emoji] of CATEGORY_EMOJI) if (pattern.test(name)) return emoji;
-  return "🍽️";
 }
 
 /** Round food-photo thumbnail for "What's on your mind?" with graceful fallback. */
@@ -108,8 +86,8 @@ function CategoryThumb({
             className="h-full w-full object-cover"
           />
         ) : (
-          <span className="text-4xl" aria-hidden>
-            {categoryEmoji(name)}
+          <span className="text-3xl font-extrabold text-swiggy" aria-hidden>
+            {name.charAt(0).toUpperCase()}
           </span>
         )}
       </span>
@@ -306,7 +284,7 @@ export function HomePage() {
       }`}
     >
       {label}
-      {active && <span aria-hidden>✕</span>}
+      {active && <CloseIcon width={13} height={13} aria-hidden />}
     </button>
   );
 
@@ -348,7 +326,9 @@ export function HomePage() {
             className="mt-5 rounded-2xl border border-swiggy/25 bg-swiggy-light/50 p-4"
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-ink">🎙 {optionsTitle}</h2>
+              <h2 className="flex items-center gap-1.5 text-base font-bold text-ink">
+                <MicIcon width={17} height={17} aria-hidden /> {optionsTitle}
+              </h2>
               <span className="text-xs font-medium text-smoke">Prices include every charge at checkout</span>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -384,9 +364,15 @@ export function HomePage() {
                       type="button"
                       disabled={cartBusy}
                       onClick={() => void handleAdd(option.item.id)}
-                      className="min-h-[44px] rounded-xl border-2 border-swiggy px-4 text-sm font-bold text-swiggy transition hover:bg-swiggy hover:text-white disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-swiggy"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl border-2 border-swiggy px-4 text-sm font-bold text-swiggy transition hover:bg-swiggy hover:text-white disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-swiggy"
                     >
-                      {added === option.item.id ? "Added ✓" : "Add"}
+                      {added === option.item.id ? (
+                        <>
+                          <CheckIcon width={15} height={15} /> Added
+                        </>
+                      ) : (
+                        "Add"
+                      )}
                     </button>
                   </div>
                 </article>
@@ -494,7 +480,7 @@ export function HomePage() {
                   onClick={clearSearch}
                   className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-ink px-3 font-semibold text-white"
                 >
-                  “{query}” <span aria-hidden>✕</span>
+                  “{query}” <CloseIcon width={13} height={13} aria-hidden />
                   <span className="sr-only">Clear search</span>
                 </button>
               )}
@@ -504,7 +490,7 @@ export function HomePage() {
                   onClick={() => selectCuisine(cuisine)}
                   className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-swiggy px-3 font-semibold text-white"
                 >
-                  {cuisine} <span aria-hidden>✕</span>
+                  {cuisine} <CloseIcon width={13} height={13} aria-hidden />
                   <span className="sr-only">Clear cuisine filter</span>
                 </button>
               )}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BillBreakdown } from "../components/BillBreakdown";
+import { CardIcon, CashIcon, ReceiptIcon } from "../components/Icons";
 import { useApp } from "../state/AppContext";
 
 type PaymentMode = "upi" | "cod";
@@ -42,9 +43,9 @@ export function CheckoutPage() {
   if (lines.length === 0) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-14 text-center">
-        <p className="text-5xl" aria-hidden>
-          🧾
-        </p>
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-orange-50 text-swiggy" aria-hidden>
+          <ReceiptIcon width={30} height={30} />
+        </span>
         <h1 className="mt-3 text-xl font-extrabold text-slate-900">Nothing to check out</h1>
         <p className="mt-1 text-sm text-slate-500">Add a dish first — by tapping, or just tell Zaika.</p>
         <Link
@@ -117,11 +118,12 @@ export function CheckoutPage() {
             <div className="mt-3 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment method">
               {(
                 [
-                  { value: "upi", title: "UPI", sub: "GPay · PhonePe · Paytm (demo)", emoji: "📲" },
-                  { value: "cod", title: "Cash on Delivery", sub: "Pay the rider in cash", emoji: "💵" },
-                ] as { value: PaymentMode; title: string; sub: string; emoji: string }[]
+                  { value: "upi", title: "UPI", sub: "GPay · PhonePe · Paytm (demo)", icon: CardIcon },
+                  { value: "cod", title: "Cash on Delivery", sub: "Pay the rider in cash", icon: CashIcon },
+                ] as { value: PaymentMode; title: string; sub: string; icon: typeof CardIcon }[]
               ).map((option) => {
                 const selected = payment === option.value;
+                const Icon = option.icon;
                 return (
                   <label
                     key={option.value}
@@ -137,8 +139,8 @@ export function CheckoutPage() {
                       onChange={() => setPayment(option.value)}
                       className="h-5 w-5 accent-[#ff5200]"
                     />
-                    <span className="text-2xl" aria-hidden>
-                      {option.emoji}
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-swiggy" aria-hidden>
+                      <Icon width={22} height={22} />
                     </span>
                     <span>
                       <span className="block text-sm font-bold text-slate-900">{option.title}</span>

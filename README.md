@@ -9,6 +9,10 @@ Zaika is a multilingual, voice-first food ordering assistant built into a Swiggy
 **Primary audience:** college students (rural / semi-urban, regional-language, budget-conscious, first-generation digital users).
 **Expansion:** elderly users, homemakers, first-time internet users.
 
+<p align="center">
+  <img src="docs/screenshots/home-desktop.jpg" alt="Zaika home page: voice ordering strip, photo category circles, top restaurant chains and restaurant cards" width="100%" />
+</p>
+
 ---
 
 ## Live deployment
@@ -35,6 +39,18 @@ Person A ("Swiggy Voice" playbook) shipped the complete product surface around P
 - **Hybrid voice + touch** — voice and taps share one session cart; touch checkout can place the same order, and the voice assistant can track it.
 - **Graceful fallbacks everywhere** — rule-based NLU stub when Person B's model is down, mock food data when Swiggy MCP is not configured, text input when ASR returns nothing, browser speech synthesis when TTS keys are absent.
 - **Tests** — 65 backend tests, including 18 scripted multilingual conversation fixtures.
+
+---
+
+## Screenshots
+
+| Voice ordering | Restaurant menu |
+|---|---|
+| ![Voice panel with dosa results and option cards](docs/screenshots/voice-ordering.jpg) | ![Biryani Bhavan restaurant page with photo header and menu](docs/screenshots/restaurant-menu.jpg) |
+
+<p>
+  <img src="docs/screenshots/home-mobile.jpg" alt="Zaika home page on a mobile screen" width="300" />
+</p>
 
 ---
 
