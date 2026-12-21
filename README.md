@@ -1,5 +1,7 @@
 # Zaika
 
+[![CI](https://github.com/Shravyabharadwaj06/Zaika/actions/workflows/ci.yml/badge.svg)](https://github.com/Shravyabharadwaj06/Zaika/actions/workflows/ci.yml)
+
 > Don't navigate. Just speak. We'll take care of the rest.
 
 Zaika is a multilingual, voice-first food ordering assistant built into a Swiggy-style web app. Users discover, compare, order and track food by simply talking — in English, Hindi, Kannada and code-mixed Hinglish — while every step stays visible and tappable on screen.
@@ -56,6 +58,7 @@ See [`docs/architecture.md`](docs/architecture.md) for diagrams, state machine a
 | `tests/conversations/` | Both | Shared conversation fixtures in JSON (one per scenario) |
 | `docs/` | Both | Architecture, API contract, intent schema, setup, demo script, git workflow |
 | `scripts/` | Person A | `setup.sh`, `run_all.sh`, `seed_data.sh`, `generate_mock_data.py` |
+| `.github/workflows/ci.yml`, `render.yaml`, `frontend/vercel.json` | Person A | GitHub Actions CI, Render Blueprint (backend + model), Vercel SPA config |
 
 ---
 
@@ -102,6 +105,18 @@ docker compose up --build
 - `frontend` → http://localhost:5173 (Vite dev server, proxies to `backend:8000`)
 - `backend` → http://localhost:8000 (`DATA_DIR=/app/data/mock`, SQLite in a named volume)
 - `model` → http://localhost:8001 (Person B's `ml/` image, configured from `.env`)
+
+### Deploy
+
+Deployment configuration is committed and ready for a free-tier demo setup:
+
+| Piece | Host | Config | Environment |
+|---|---|---|---|
+| `backend/` | Render Web Service | `render.yaml` (`zaika-backend`, root dir `backend`, health check `/api/health`) | `CORS_ORIGINS` = Vercel URL, `NLU_URL` = public URL of `zaika-model`, optionally `SARVAM_API_KEY` / `BHASHINI_API_KEY` |
+| `ml/` | Render Web Service | `render.yaml` (`zaika-model`, root dir `ml`, health check `/health`) | `GEMINI_API_KEY`, `GEMINI_MODEL` |
+| `frontend/` | Vercel | Root directory `frontend`; `frontend/vercel.json` rewrites SPA routes (`/cart`, `/tracking/...`) to `index.html` | `VITE_API_BASE` = `https://<zaika-backend>.onrender.com` |
+
+Steps: push this repo, open Render → **New → Blueprint** and select it (approve the two services, then fill the `sync: false` variables), deploy the frontend on Vercel with the backend URL, and finally set `CORS_ORIGINS` on Render to the Vercel domain. `https://*.vercel.app` previews are already allowed. SQLite on a free Render instance is ephemeral — fine for a demo; attach a persistent disk or `DATABASE_URL` for anything longer-lived.
 
 ### Environment variables
 
@@ -184,4 +199,4 @@ Follow [`docs/demo-script.md`](docs/demo-script.md) for a 3–5 minute walkthrou
 - Server-side ASR/TTS adapters are wired for Sarvam/Bhashini but were exercised only with the browser fallback (no provider keys available). Live keys + a quick smoke test are the next step.
 - The `swiggy_mcp` provider is an adapter behind the same `FoodProvider` interface; it was not tested against a live Swiggy MCP server, so the demo uses `mock`.
 - Person B's `/predict` was validated through its own tests and contract; end-to-end Gemini accuracy depends on `GEMINI_API_KEY` and `GEMINI_MODEL`.
-- Deployment (e.g. Vercel for `frontend/`, Render/Fly for `backend/`) and the backup demo video are manual steps.
+- Cloud deployment (`render.yaml` + `frontend/vercel.json` are provided) has not been executed in this environment — no Render/Vercel accounts were connected — and the backup demo video still needs to be recorded.

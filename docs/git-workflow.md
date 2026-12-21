@@ -38,7 +38,7 @@ git push -u origin feature/<area>-<short-name>
 # open PR → review → merge into main
 ```
 
-Checks before opening/pushing a PR:
+Checks before opening/pushing a PR (also run in CI by `.github/workflows/ci.yml` on every PR and push to `main`):
 
 ```bash
 backend/.venv/bin/python -m pytest tests/backend -q      # 65 passed
