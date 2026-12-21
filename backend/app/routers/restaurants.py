@@ -16,16 +16,17 @@ def list_restaurants(
     cuisine: str | None = Query(default=None),
     veg: bool = Query(default=False),
     max_cost: float | None = Query(default=None, gt=0),
-    limit: int = Query(default=20, ge=1, le=50),
+    limit: int = Query(default=50, ge=1, le=100),
+    city: str | None = Query(default=None),
 ) -> list[Restaurant]:
     return deps.provider.list_restaurants(
-        query=q, cuisine=cuisine, veg_only=veg, max_cost_for_two=max_cost, limit=limit
+        query=q, cuisine=cuisine, veg_only=veg, max_cost_for_two=max_cost, limit=limit, city=city
     )
 
 
 @router.get("/categories")
-def list_categories() -> dict:
-    restaurants = deps.provider.list_restaurants(limit=100)
+def list_categories(city: str | None = Query(default=None)) -> dict:
+    restaurants = deps.provider.list_restaurants(limit=100, city=city)
     cuisines: dict[str, int] = {}
     for restaurant in restaurants:
         for cuisine in restaurant.cuisines:
@@ -57,7 +58,9 @@ def search_items(
     cuisine: str | None = Query(default=None),
     restaurant_id: str | None = Query(default=None),
     limit: int = Query(default=8, ge=1, le=30),
+    city: str | None = Query(default=None),
 ) -> list[SearchOption]:
     return deps.provider.search_items(
-        query=q, budget=budget, diet=diet, cuisine=cuisine, restaurant_id=restaurant_id, limit=limit
+        query=q, budget=budget, diet=diet, cuisine=cuisine, restaurant_id=restaurant_id, limit=limit,
+        city=city,
     )

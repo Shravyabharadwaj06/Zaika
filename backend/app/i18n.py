@@ -217,6 +217,11 @@ TEMPLATES: dict[str, dict[str, str]] = {
     },
     # ---------------------------------------------------------------------- bills
     "bill_item_total": {"en": "Food {amount} rupees", "hi": "खाना {amount} रुपये", "kn": "ಆಹಾರ {amount} ರೂಪಾಯಿ"},
+    "bill_discount": {
+        "en": "offer {code} discount {amount}",
+        "hi": "ऑफ़र {code} छूट {amount}",
+        "kn": "ಆಫರ್ {code} ರಿಯಾಯಿತಿ {amount}",
+    },
     "bill_packaging": {"en": "packaging {amount}", "hi": "पैकेजिंग {amount}", "kn": "ಪ್ಯಾಕಿಂಗ್ {amount}"},
     "bill_delivery": {"en": "delivery {amount}", "hi": "डिलीवरी {amount}", "kn": "ಡೆಲಿವರಿ {amount}"},
     "bill_platform": {"en": "platform fee {amount}", "hi": "प्लेटफ़ॉर्म फीस {amount}", "kn": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕ {amount}"},

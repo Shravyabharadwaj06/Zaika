@@ -1441,5 +1441,888 @@
     "spicy": false,
     "tags": [],
     "in_stock": true
+  },
+  {
+    "id": "mysuru-tiffin-house-01",
+    "restaurant_id": "mysuru-tiffin-house",
+    "name": "Idli (2 pcs)",
+    "description": "Steamed rice cakes with sambar and chutney",
+    "price": 45,
+    "category": "Idli",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "budget",
+      "bestseller"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-tiffin-house-02",
+    "restaurant_id": "mysuru-tiffin-house",
+    "name": "Ghee Idli (2 pcs)",
+    "description": "Idlis drizzled with ghee and podi",
+    "price": 65,
+    "category": "Idli",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-tiffin-house-03",
+    "restaurant_id": "mysuru-tiffin-house",
+    "name": "Mini Idli Sambar",
+    "description": "Twelve mini idlis soaked in sambar",
+    "price": 75,
+    "category": "Idli",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "bestseller"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-tiffin-house-04",
+    "restaurant_id": "mysuru-tiffin-house",
+    "name": "Vada (2 pcs)",
+    "description": "Crisp medu vadas with chutney",
+    "price": 50,
+    "category": "Vada",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-tiffin-house-05",
+    "restaurant_id": "mysuru-tiffin-house",
+    "name": "Idli Vada Plate",
+    "description": "Two idlis and one vada",
+    "price": 65,
+    "category": "Combo",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "combo"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-tiffin-house-06",
+    "restaurant_id": "mysuru-tiffin-house",
+    "name": "Tomato Bath",
+    "description": "Spiced tomato semolina upma",
+    "price": 55,
+    "category": "Tiffin",
+    "veg": true,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-tiffin-house-07",
+    "restaurant_id": "mysuru-tiffin-house",
+    "name": "Kesari Bath",
+    "description": "Sweet semolina halwa",
+    "price": 45,
+    "category": "Desserts",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-tiffin-house-08",
+    "restaurant_id": "mysuru-tiffin-house",
+    "name": "Buttermilk",
+    "description": "Salted spiced buttermilk",
+    "price": 25,
+    "category": "Beverages",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-biryani-junction-01",
+    "restaurant_id": "mysuru-biryani-junction",
+    "name": "Hyderabadi Chicken Dum Biryani",
+    "description": "Long grain basmati with marinated chicken",
+    "price": 320,
+    "category": "Biryani",
+    "veg": false,
+    "spicy": true,
+    "tags": [
+      "bestseller"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-biryani-junction-02",
+    "restaurant_id": "mysuru-biryani-junction",
+    "name": "Mutton Dum Biryani",
+    "description": "Slow cooked mutton biryani with saffron",
+    "price": 420,
+    "category": "Biryani",
+    "veg": false,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-biryani-junction-03",
+    "restaurant_id": "mysuru-biryani-junction",
+    "name": "Veg Dum Biryani",
+    "description": "Basmati rice with vegetables and whole spices",
+    "price": 240,
+    "category": "Biryani",
+    "veg": true,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-biryani-junction-04",
+    "restaurant_id": "mysuru-biryani-junction",
+    "name": "Egg Biryani",
+    "description": "Biryani with two boiled eggs",
+    "price": 260,
+    "category": "Biryani",
+    "veg": false,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-biryani-junction-05",
+    "restaurant_id": "mysuru-biryani-junction",
+    "name": "Paneer Tikka Biryani",
+    "description": "Biryani with chargrilled paneer tikka",
+    "price": 290,
+    "category": "Biryani",
+    "veg": true,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-biryani-junction-06",
+    "restaurant_id": "mysuru-biryani-junction",
+    "name": "Chicken 65",
+    "description": "Spicy fried chicken, Chennai style",
+    "price": 230,
+    "category": "Starters",
+    "veg": false,
+    "spicy": true,
+    "tags": [
+      "spicy"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-biryani-junction-07",
+    "restaurant_id": "mysuru-biryani-junction",
+    "name": "Double Ka Meetha",
+    "description": "Hyderabadi bread pudding",
+    "price": 90,
+    "category": "Desserts",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "mysuru-biryani-junction-08",
+    "restaurant_id": "mysuru-biryani-junction",
+    "name": "Sulaimani Chai",
+    "description": "Light spiced black tea",
+    "price": 40,
+    "category": "Beverages",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "cauvery-meals-01",
+    "restaurant_id": "cauvery-meals",
+    "name": "South Indian Meals",
+    "description": "Rice, sambar, rasam, palya and curd",
+    "price": 90,
+    "category": "Meals",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "budget",
+      "bestseller"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "cauvery-meals-02",
+    "restaurant_id": "cauvery-meals",
+    "name": "Full Meals with Payasam",
+    "description": "Meals with sweet payasam",
+    "price": 120,
+    "category": "Meals",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "combo"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "cauvery-meals-03",
+    "restaurant_id": "cauvery-meals",
+    "name": "Idli (2 pcs)",
+    "description": "Soft idlis with sambar",
+    "price": 40,
+    "category": "Idli",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "budget"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "cauvery-meals-04",
+    "restaurant_id": "cauvery-meals",
+    "name": "Masala Dosa",
+    "description": "Dosa with potato palya",
+    "price": 75,
+    "category": "Dosa",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "cauvery-meals-05",
+    "restaurant_id": "cauvery-meals",
+    "name": "Bisi Bele Bath",
+    "description": "Rice, dal and vegetables with special masala",
+    "price": 80,
+    "category": "Rice",
+    "veg": true,
+    "spicy": true,
+    "tags": [
+      "bestseller"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "cauvery-meals-06",
+    "restaurant_id": "cauvery-meals",
+    "name": "Curd Rice",
+    "description": "Tempered curd rice with pomegranate",
+    "price": 60,
+    "category": "Rice",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "cauvery-meals-07",
+    "restaurant_id": "cauvery-meals",
+    "name": "Filter Coffee",
+    "description": "Strong filter coffee",
+    "price": 25,
+    "category": "Beverages",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "budget"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "kadali-kitchen-01",
+    "restaurant_id": "kadali-kitchen",
+    "name": "Kori Gassi",
+    "description": "Mangalorean chicken curry with coconut",
+    "price": 380,
+    "category": "Curries",
+    "veg": false,
+    "spicy": true,
+    "tags": [
+      "bestseller"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "kadali-kitchen-02",
+    "restaurant_id": "kadali-kitchen",
+    "name": "Fish Curry Rice",
+    "description": "Coastal fish curry with steamed rice",
+    "price": 340,
+    "category": "Curries",
+    "veg": false,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "kadali-kitchen-03",
+    "restaurant_id": "kadali-kitchen",
+    "name": "Prawn Ghee Roast",
+    "description": "Prawns roasted in ghee and red chilli",
+    "price": 420,
+    "category": "Starters",
+    "veg": false,
+    "spicy": true,
+    "tags": [
+      "spicy"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "kadali-kitchen-04",
+    "restaurant_id": "kadali-kitchen",
+    "name": "Neer Dosa (4 pcs)",
+    "description": "Soft rice dosas",
+    "price": 90,
+    "category": "Dosa",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "kadali-kitchen-05",
+    "restaurant_id": "kadali-kitchen",
+    "name": "Chicken Sukka",
+    "description": "Dry roasted chicken with coconut",
+    "price": 320,
+    "category": "Starters",
+    "veg": false,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "kadali-kitchen-06",
+    "restaurant_id": "kadali-kitchen",
+    "name": "Veg Gassi",
+    "description": "Coconut vegetable curry",
+    "price": 260,
+    "category": "Curries",
+    "veg": true,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "kadali-kitchen-07",
+    "restaurant_id": "kadali-kitchen",
+    "name": "Sol Kadhi",
+    "description": "Pink kokum and coconut drink",
+    "price": 70,
+    "category": "Beverages",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "kadali-kitchen-08",
+    "restaurant_id": "kadali-kitchen",
+    "name": "Elaneer Payasam",
+    "description": "Tender coconut kheer",
+    "price": 130,
+    "category": "Desserts",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "mangaluru-buns-01",
+    "restaurant_id": "mangaluru-buns",
+    "name": "Idli (2 pcs)",
+    "description": "Home style idlis with chutney pudi",
+    "price": 40,
+    "category": "Idli",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "budget"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "mangaluru-buns-02",
+    "restaurant_id": "mangaluru-buns",
+    "name": "Chow Chow Bath",
+    "description": "Kesari bath and khara bath combo",
+    "price": 70,
+    "category": "Tiffin",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "bestseller"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "mangaluru-buns-03",
+    "restaurant_id": "mangaluru-buns",
+    "name": "Khara Bath",
+    "description": "Savoury semolina upma with vegetables",
+    "price": 50,
+    "category": "Tiffin",
+    "veg": true,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "mangaluru-buns-04",
+    "restaurant_id": "mangaluru-buns",
+    "name": "Ragi Dosa",
+    "description": "Finger millet dosa, high fibre",
+    "price": 65,
+    "category": "Dosa",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "healthy"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "mangaluru-buns-05",
+    "restaurant_id": "mangaluru-buns",
+    "name": "Avalakki",
+    "description": "Flattened rice with coconut and jaggery",
+    "price": 45,
+    "category": "Snacks",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "mangaluru-buns-06",
+    "restaurant_id": "mangaluru-buns",
+    "name": "Obbattu",
+    "description": "Sweet flatbread with jaggery and dal",
+    "price": 60,
+    "category": "Desserts",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "mangaluru-buns-07",
+    "restaurant_id": "mangaluru-buns",
+    "name": "Majjige",
+    "description": "Fresh spiced buttermilk",
+    "price": 20,
+    "category": "Beverages",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "budget"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "bejai-biryani-01",
+    "restaurant_id": "bejai-biryani",
+    "name": "Hyderabadi Chicken Dum Biryani",
+    "description": "Long grain basmati with marinated chicken",
+    "price": 320,
+    "category": "Biryani",
+    "veg": false,
+    "spicy": true,
+    "tags": [
+      "bestseller"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "bejai-biryani-02",
+    "restaurant_id": "bejai-biryani",
+    "name": "Mutton Dum Biryani",
+    "description": "Slow cooked mutton biryani with saffron",
+    "price": 420,
+    "category": "Biryani",
+    "veg": false,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "bejai-biryani-03",
+    "restaurant_id": "bejai-biryani",
+    "name": "Veg Dum Biryani",
+    "description": "Basmati rice with vegetables and whole spices",
+    "price": 240,
+    "category": "Biryani",
+    "veg": true,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "bejai-biryani-04",
+    "restaurant_id": "bejai-biryani",
+    "name": "Egg Biryani",
+    "description": "Biryani with two boiled eggs",
+    "price": 260,
+    "category": "Biryani",
+    "veg": false,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "bejai-biryani-05",
+    "restaurant_id": "bejai-biryani",
+    "name": "Paneer Tikka Biryani",
+    "description": "Biryani with chargrilled paneer tikka",
+    "price": 290,
+    "category": "Biryani",
+    "veg": true,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "bejai-biryani-06",
+    "restaurant_id": "bejai-biryani",
+    "name": "Chicken 65",
+    "description": "Spicy fried chicken, Chennai style",
+    "price": 230,
+    "category": "Starters",
+    "veg": false,
+    "spicy": true,
+    "tags": [
+      "spicy"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "bejai-biryani-07",
+    "restaurant_id": "bejai-biryani",
+    "name": "Double Ka Meetha",
+    "description": "Hyderabadi bread pudding",
+    "price": 90,
+    "category": "Desserts",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "bejai-biryani-08",
+    "restaurant_id": "bejai-biryani",
+    "name": "Sulaimani Chai",
+    "description": "Light spiced black tea",
+    "price": 40,
+    "category": "Beverages",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "hubli-biryani-adda-01",
+    "restaurant_id": "hubli-biryani-adda",
+    "name": "Hyderabadi Chicken Dum Biryani",
+    "description": "Long grain basmati with marinated chicken",
+    "price": 320,
+    "category": "Biryani",
+    "veg": false,
+    "spicy": true,
+    "tags": [
+      "bestseller"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "hubli-biryani-adda-02",
+    "restaurant_id": "hubli-biryani-adda",
+    "name": "Mutton Dum Biryani",
+    "description": "Slow cooked mutton biryani with saffron",
+    "price": 420,
+    "category": "Biryani",
+    "veg": false,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "hubli-biryani-adda-03",
+    "restaurant_id": "hubli-biryani-adda",
+    "name": "Veg Dum Biryani",
+    "description": "Basmati rice with vegetables and whole spices",
+    "price": 240,
+    "category": "Biryani",
+    "veg": true,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "hubli-biryani-adda-04",
+    "restaurant_id": "hubli-biryani-adda",
+    "name": "Egg Biryani",
+    "description": "Biryani with two boiled eggs",
+    "price": 260,
+    "category": "Biryani",
+    "veg": false,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "hubli-biryani-adda-05",
+    "restaurant_id": "hubli-biryani-adda",
+    "name": "Paneer Tikka Biryani",
+    "description": "Biryani with chargrilled paneer tikka",
+    "price": 290,
+    "category": "Biryani",
+    "veg": true,
+    "spicy": true,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "hubli-biryani-adda-06",
+    "restaurant_id": "hubli-biryani-adda",
+    "name": "Chicken 65",
+    "description": "Spicy fried chicken, Chennai style",
+    "price": 230,
+    "category": "Starters",
+    "veg": false,
+    "spicy": true,
+    "tags": [
+      "spicy"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "hubli-biryani-adda-07",
+    "restaurant_id": "hubli-biryani-adda",
+    "name": "Double Ka Meetha",
+    "description": "Hyderabadi bread pudding",
+    "price": 90,
+    "category": "Desserts",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "hubli-biryani-adda-08",
+    "restaurant_id": "hubli-biryani-adda",
+    "name": "Sulaimani Chai",
+    "description": "Light spiced black tea",
+    "price": 40,
+    "category": "Beverages",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "gokul-tiffin-01",
+    "restaurant_id": "gokul-tiffin",
+    "name": "Masala Dosa",
+    "description": "Udupi style masala dosa with coconut chutney",
+    "price": 90,
+    "category": "Dosa",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "bestseller"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "gokul-tiffin-02",
+    "restaurant_id": "gokul-tiffin",
+    "name": "Set Dosa (3 pcs)",
+    "description": "Soft spongy dosas with saagu",
+    "price": 85,
+    "category": "Dosa",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "gokul-tiffin-03",
+    "restaurant_id": "gokul-tiffin",
+    "name": "Neer Dosa (4 pcs)",
+    "description": "Delicate rice dosas with coconut chutney",
+    "price": 80,
+    "category": "Dosa",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "gokul-tiffin-04",
+    "restaurant_id": "gokul-tiffin",
+    "name": "Idli Sambar (3 pcs)",
+    "description": "Soft idlis with Udupi sambar",
+    "price": 55,
+    "category": "Idli",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "gokul-tiffin-05",
+    "restaurant_id": "gokul-tiffin",
+    "name": "Maddur Vada (2 pcs)",
+    "description": "Crisp semolina and onion vada",
+    "price": 60,
+    "category": "Snacks",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "bestseller"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "gokul-tiffin-06",
+    "restaurant_id": "gokul-tiffin",
+    "name": "Ghee Pongal",
+    "description": "Rice and moong dal with pepper and ghee",
+    "price": 75,
+    "category": "Tiffin",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "gokul-tiffin-07",
+    "restaurant_id": "gokul-tiffin",
+    "name": "South Indian Thali",
+    "description": "Rice, sambar, rasam, palya, curd and sweet",
+    "price": 180,
+    "category": "Meals",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "family",
+      "combo"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "gokul-tiffin-08",
+    "restaurant_id": "gokul-tiffin",
+    "name": "Filter Coffee",
+    "description": "Authentic Udupi filter coffee",
+    "price": 35,
+    "category": "Beverages",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "dharwad-peda-chai-01",
+    "restaurant_id": "dharwad-peda-chai",
+    "name": "Fresh Lime Soda",
+    "description": "Sweet and salted lime soda",
+    "price": 45,
+    "category": "Beverages",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "budget"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "dharwad-peda-chai-02",
+    "restaurant_id": "dharwad-peda-chai",
+    "name": "Mango Milkshake",
+    "description": "Thick shake with fresh mango",
+    "price": 90,
+    "category": "Shakes",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "bestseller"
+    ],
+    "in_stock": true
+  },
+  {
+    "id": "dharwad-peda-chai-03",
+    "restaurant_id": "dharwad-peda-chai",
+    "name": "Dry Fruit Milkshake",
+    "description": "Shake with almonds, cashew and pista",
+    "price": 120,
+    "category": "Shakes",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "dharwad-peda-chai-04",
+    "restaurant_id": "dharwad-peda-chai",
+    "name": "Grape Juice",
+    "description": "Fresh grape juice",
+    "price": 70,
+    "category": "Juices",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "dharwad-peda-chai-05",
+    "restaurant_id": "dharwad-peda-chai",
+    "name": "Watermelon Juice",
+    "description": "Chilled fresh watermelon juice",
+    "price": 60,
+    "category": "Juices",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "dharwad-peda-chai-06",
+    "restaurant_id": "dharwad-peda-chai",
+    "name": "Fruit Salad",
+    "description": "Seasonal fruits with ice cream",
+    "price": 110,
+    "category": "Desserts",
+    "veg": true,
+    "spicy": false,
+    "tags": [],
+    "in_stock": true
+  },
+  {
+    "id": "dharwad-peda-chai-07",
+    "restaurant_id": "dharwad-peda-chai",
+    "name": "Gadbad Ice Cream",
+    "description": "Karnataka special layered ice cream",
+    "price": 120,
+    "category": "Desserts",
+    "veg": true,
+    "spicy": false,
+    "tags": [
+      "bestseller"
+    ],
+    "in_stock": true
   }
 ]

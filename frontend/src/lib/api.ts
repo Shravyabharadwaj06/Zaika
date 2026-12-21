@@ -4,13 +4,17 @@ import type {
   Cart,
   Category,
   Language,
+  LocationCity,
+  LocationInfo,
   MenuItem,
+  Offer,
   Order,
   Restaurant,
   RestaurantWithMenu,
   SearchOption,
   SessionStartResponse,
   TurnResponse,
+  User,
 } from "../types";
 
 export class ApiError extends Error {
@@ -51,17 +55,77 @@ export const api = {
       body: JSON.stringify({ language }),
     }),
 
-  restaurants: (params: { q?: string; cuisine?: string; veg?: boolean; max_cost?: number } = {}) => {
+  restaurants: (
+    params: { q?: string; cuisine?: string; veg?: boolean; max_cost?: number; city?: string } = {},
+  ) => {
     const search = new URLSearchParams();
     if (params.q) search.set("q", params.q);
     if (params.cuisine) search.set("cuisine", params.cuisine);
     if (params.veg) search.set("veg", "true");
     if (params.max_cost) search.set("max_cost", String(params.max_cost));
+    if (params.city) search.set("city", params.city);
     const suffix = search.toString() ? `?${search.toString()}` : "";
     return request<Restaurant[]>(`/api/restaurants${suffix}`);
   },
 
-  categories: () => request<{ categories: Category[] }>("/api/categories"),
+  categories: (city?: string) => {
+    const suffix = city ? `?city=${encodeURIComponent(city)}` : "";
+    return request<{ categories: Category[] }>(`/api/categories${suffix}`);
+  },
+
+  locations: () => request<{ cities: LocationCity[] }>("/api/locations"),
+
+  updateLocation: (
+    sessionId: string,
+    payload: { address_id?: string; city?: string; area?: string },
+  ) =>
+    request<{ location: LocationInfo; user: User | null; cart: Cart; restaurant_count: number }>(
+      `/api/session/${encodeURIComponent(sessionId)}/location`,
+      { method: "PATCH", body: JSON.stringify(payload) },
+    ),
+
+  updateProfile: (
+    userId: string,
+    payload: { name?: string; phone?: string; preferred_language?: Language },
+  ) =>
+    request<User>(`/api/users/${encodeURIComponent(userId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  addAddress: (
+    userId: string,
+    payload: Omit<Address, "id">,
+  ) =>
+    request<User>(`/api/users/${encodeURIComponent(userId)}/addresses`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateAddress: (
+    userId: string,
+    addressId: string,
+    payload: Partial<Omit<Address, "id">>,
+  ) =>
+    request<User>(
+      `/api/users/${encodeURIComponent(userId)}/addresses/${encodeURIComponent(addressId)}`,
+      { method: "PATCH", body: JSON.stringify(payload) },
+    ),
+
+  deleteAddress: (userId: string, addressId: string) =>
+    request<User>(
+      `/api/users/${encodeURIComponent(userId)}/addresses/${encodeURIComponent(addressId)}`,
+      { method: "DELETE" },
+    ),
+
+  offers: (params: { city?: string; restaurant_id?: string; session_id?: string } = {}) => {
+    const search = new URLSearchParams();
+    if (params.city) search.set("city", params.city);
+    if (params.restaurant_id) search.set("restaurant_id", params.restaurant_id);
+    if (params.session_id) search.set("session_id", params.session_id);
+    const suffix = search.toString() ? `?${search.toString()}` : "";
+    return request<{ offers: Offer[]; city?: string | null }>(`/api/offers${suffix}`);
+  },
 
   restaurant: (id: string) => request<RestaurantWithMenu>(`/api/restaurants/${encodeURIComponent(id)}`),
 
@@ -95,6 +159,15 @@ export const api = {
 
   clearCart: (sessionId: string) =>
     request<Cart>(`/api/cart/${encodeURIComponent(sessionId)}/clear`, { method: "POST" }),
+
+  applyOffer: (sessionId: string, code: string) =>
+    request<Cart>(`/api/cart/${encodeURIComponent(sessionId)}/offer`, {
+      method: "POST",
+      body: JSON.stringify({ code }),
+    }),
+
+  removeOffer: (sessionId: string) =>
+    request<Cart>(`/api/cart/${encodeURIComponent(sessionId)}/offer`, { method: "DELETE" }),
 
   placeOrder: (sessionId: string, paymentMode: "upi" | "cod", addressId?: string) =>
     request<Order>("/api/orders", {

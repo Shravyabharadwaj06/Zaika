@@ -132,7 +132,7 @@ scripts/seed_data.sh --reset-db   # also delete backend/zaika.db (orders)
 
 ```bash
 # from repo root
-backend/.venv/bin/python -m pytest tests/backend -q     # 65 passed
+backend/.venv/bin/python -m pytest tests/backend -q     # 73 passed
 
 # frontend typecheck + production build
 cd frontend && npm run build

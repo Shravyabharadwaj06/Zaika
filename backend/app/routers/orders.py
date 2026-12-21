@@ -35,15 +35,34 @@ def place_order(request: PlaceOrderRequest) -> Order:
 
     user = deps.provider.get_user(session.user_id)
     address: Address | None = None
-    if user and user.addresses:
-        wanted = request.address_id or session.address_id
-        address = next((a for a in user.addresses if a.id == wanted), None)
-        address = address or next((a for a in user.addresses if a.is_default), user.addresses[0])
+    if request.address_id:
+        if user:
+            address = next((a for a in user.addresses if a.id == request.address_id), None)
+        if address is None:
+            raise HTTPException(status_code=400, detail="Selected delivery address was not found.")
+    elif user and user.addresses:
+        wanted = session.address_id
+        candidate = next((a for a in user.addresses if a.id == wanted), None)
+        if candidate and (not session.city or candidate.city.lower() == session.city.lower()):
+            address = candidate
+        if address is None:
+            candidates = [
+                a for a in user.addresses
+                if not session.city or a.city.lower() == session.city.lower()
+            ]
+            address = next((a for a in candidates if a.is_default), candidates[0] if candidates else None)
     if not address:
+        if session.city:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Add a delivery address in {session.city} before placing this order.",
+            )
         raise HTTPException(status_code=400, detail="No saved delivery address")
 
     session.payment_mode = mode
     session.address_id = address.id
+    session.city = address.city
+    session.area = address.area
     session.address_confirmed = True
 
     try:
@@ -53,11 +72,13 @@ def place_order(request: PlaceOrderRequest) -> Order:
             lines=list(session.cart),
             address=address,
             payment_mode=mode,
+            offer=cart.offer,
         )
     except FoodProviderError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     session.cart = []
+    session.offer_code = None
     session.last_order_id = order.id
     session.stage = "placed"
     session.last_question = None

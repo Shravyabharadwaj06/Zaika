@@ -304,5 +304,195 @@
       "family"
     ],
     "image": "coastal-curry-house"
+  },
+  {
+    "id": "mysuru-tiffin-house",
+    "name": "Mysuru Tiffin House",
+    "area": "Devaraja Mohalla",
+    "city": "Mysuru",
+    "cuisines": [
+      "South Indian",
+      "Breakfast",
+      "Tiffin"
+    ],
+    "rating": 4.5,
+    "rating_count": 6210,
+    "delivery_time_min": 24,
+    "cost_for_two": 220,
+    "veg_only": true,
+    "tags": [
+      "bestseller",
+      "tiffin",
+      "budget"
+    ],
+    "image": "idli-express"
+  },
+  {
+    "id": "mysuru-biryani-junction",
+    "name": "Mysuru Biryani Junction",
+    "area": "Vijayanagar",
+    "city": "Mysuru",
+    "cuisines": [
+      "Biryani",
+      "North Indian",
+      "Mughlai"
+    ],
+    "rating": 4.3,
+    "rating_count": 4120,
+    "delivery_time_min": 30,
+    "cost_for_two": 420,
+    "veg_only": false,
+    "tags": [
+      "bestseller",
+      "spicy"
+    ],
+    "image": "biryani-bhavan"
+  },
+  {
+    "id": "cauvery-meals",
+    "name": "Cauvery Meals",
+    "area": "Kuvempunagar",
+    "city": "Mysuru",
+    "cuisines": [
+      "South Indian",
+      "Meals",
+      "Home Style"
+    ],
+    "rating": 4.2,
+    "rating_count": 2850,
+    "delivery_time_min": 28,
+    "cost_for_two": 200,
+    "veg_only": true,
+    "tags": [
+      "meals",
+      "budget"
+    ],
+    "image": "annapurna-mess"
+  },
+  {
+    "id": "kadali-kitchen",
+    "name": "Kadali Coastal Kitchen",
+    "area": "Kadri",
+    "city": "Mangaluru",
+    "cuisines": [
+      "Coastal",
+      "Seafood",
+      "South Indian"
+    ],
+    "rating": 4.4,
+    "rating_count": 5310,
+    "delivery_time_min": 32,
+    "cost_for_two": 550,
+    "veg_only": false,
+    "tags": [
+      "seafood",
+      "family"
+    ],
+    "image": "coastal-curry-house"
+  },
+  {
+    "id": "mangaluru-buns",
+    "name": "Mangaluru Buns & Chai",
+    "area": "Hampankatta",
+    "city": "Mangaluru",
+    "cuisines": [
+      "South Indian",
+      "Breakfast",
+      "Beverages"
+    ],
+    "rating": 4.3,
+    "rating_count": 3720,
+    "delivery_time_min": 20,
+    "cost_for_two": 160,
+    "veg_only": true,
+    "tags": [
+      "budget",
+      "tiffin",
+      "evening"
+    ],
+    "image": "namma-tiffin-room"
+  },
+  {
+    "id": "bejai-biryani",
+    "name": "Bejai Biryani House",
+    "area": "Bejai",
+    "city": "Mangaluru",
+    "cuisines": [
+      "Biryani",
+      "North Indian"
+    ],
+    "rating": 4.1,
+    "rating_count": 2330,
+    "delivery_time_min": 34,
+    "cost_for_two": 380,
+    "veg_only": false,
+    "tags": [
+      "spicy",
+      "family"
+    ],
+    "image": "punjabi-tadka"
+  },
+  {
+    "id": "hubli-biryani-adda",
+    "name": "Hubli Biryani Adda",
+    "area": "Vidyanagar",
+    "city": "Hubballi-Dharwad",
+    "cuisines": [
+      "Biryani",
+      "North Indian"
+    ],
+    "rating": 4.2,
+    "rating_count": 3140,
+    "delivery_time_min": 29,
+    "cost_for_two": 360,
+    "veg_only": false,
+    "tags": [
+      "bestseller",
+      "spicy"
+    ],
+    "image": "biryani-bhavan"
+  },
+  {
+    "id": "gokul-tiffin",
+    "name": "Gokul Tiffin Centre",
+    "area": "Gokul Road",
+    "city": "Hubballi-Dharwad",
+    "cuisines": [
+      "South Indian",
+      "Tiffin",
+      "Breakfast"
+    ],
+    "rating": 4.4,
+    "rating_count": 4480,
+    "delivery_time_min": 22,
+    "cost_for_two": 180,
+    "veg_only": true,
+    "tags": [
+      "bestseller",
+      "budget",
+      "tiffin"
+    ],
+    "image": "udupi-sagar"
+  },
+  {
+    "id": "dharwad-peda-chai",
+    "name": "Dharwad Peda & Chai",
+    "area": "Dharwad",
+    "city": "Hubballi-Dharwad",
+    "cuisines": [
+      "Desserts",
+      "Beverages",
+      "Bakery"
+    ],
+    "rating": 4.5,
+    "rating_count": 3920,
+    "delivery_time_min": 18,
+    "cost_for_two": 140,
+    "veg_only": true,
+    "tags": [
+      "evening",
+      "celebration"
+    ],
+    "image": "sagar-cool-bar"
   }
 ]

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from ..schemas import Address, CartLine, MenuItem, Order, Restaurant, RestaurantWithMenu, SearchOption, User
+from ..schemas import Address, CartLine, MenuItem, Offer, Order, Restaurant, RestaurantWithMenu, SearchOption, User
 
 
 class FoodProviderError(RuntimeError):
@@ -27,6 +27,7 @@ class FoodProvider(ABC):
         veg_only: bool = False,
         max_cost_for_two: float | None = None,
         limit: int = 20,
+        city: str | None = None,
     ) -> list[Restaurant]: ...
 
     @abstractmethod
@@ -50,11 +51,34 @@ class FoodProvider(ABC):
         cuisine: str | None = None,
         restaurant_id: str | None = None,
         limit: int = 5,
+        city: str | None = None,
     ) -> list[SearchOption]: ...
 
     # ----------------------------------------------------------------------- users
     @abstractmethod
     def get_user(self, user_id: str) -> User | None: ...
+
+    def update_user(
+        self,
+        user_id: str,
+        *,
+        name: str | None = None,
+        phone: str | None = None,
+        preferred_language: str | None = None,
+    ) -> User:
+        raise FoodProviderError("Profile updates are not supported by this provider")
+
+    def add_address(self, user_id: str, address: Address) -> User:
+        raise FoodProviderError("Address management is not supported by this provider")
+
+    def update_address(self, user_id: str, address_id: str, updates: dict) -> User:
+        raise FoodProviderError("Address management is not supported by this provider")
+
+    def delete_address(self, user_id: str, address_id: str) -> User:
+        raise FoodProviderError("Address management is not supported by this provider")
+
+    def list_locations(self) -> list[dict]:
+        return []
 
     # ---------------------------------------------------------------------- orders
     @abstractmethod
@@ -68,6 +92,7 @@ class FoodProvider(ABC):
         lines: list[CartLine],
         address: Address,
         payment_mode: str,
+        offer: Offer | None = None,
     ) -> Order: ...
 
     @abstractmethod

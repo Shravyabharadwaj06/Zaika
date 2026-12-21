@@ -1,0 +1,184 @@
+{
+  "cities": [
+    {
+      "name": "Bengaluru",
+      "areas": [
+        {
+          "name": "Indiranagar",
+          "pincode": "560038"
+        },
+        {
+          "name": "Koramangala",
+          "pincode": "560034"
+        },
+        {
+          "name": "HSR Layout",
+          "pincode": "560102"
+        },
+        {
+          "name": "Jayanagar",
+          "pincode": "560041"
+        },
+        {
+          "name": "Malleshwaram",
+          "pincode": "560003"
+        },
+        {
+          "name": "Whitefield",
+          "pincode": "560066"
+        },
+        {
+          "name": "Rajarajeshwari Nagar",
+          "pincode": "560059"
+        },
+        {
+          "name": "BTM Layout",
+          "pincode": "560076"
+        },
+        {
+          "name": "Banashankari",
+          "pincode": "560070"
+        },
+        {
+          "name": "Basavanagudi",
+          "pincode": "560004"
+        },
+        {
+          "name": "Rajajinagar",
+          "pincode": "560010"
+        },
+        {
+          "name": "Electronic City",
+          "pincode": "560100"
+        },
+        {
+          "name": "Hebbal",
+          "pincode": "560024"
+        },
+        {
+          "name": "Marathahalli",
+          "pincode": "560037"
+        },
+        {
+          "name": "Yelahanka",
+          "pincode": "560064"
+        }
+      ],
+      "restaurant_count": 15
+    },
+    {
+      "name": "Mysuru",
+      "areas": [
+        {
+          "name": "Devaraja Mohalla",
+          "pincode": "570001"
+        },
+        {
+          "name": "Vijayanagar",
+          "pincode": "570017"
+        },
+        {
+          "name": "Kuvempunagar",
+          "pincode": "570023"
+        },
+        {
+          "name": "Gokulam",
+          "pincode": "570002"
+        },
+        {
+          "name": "Jayalakshmipuram",
+          "pincode": "570012"
+        },
+        {
+          "name": "Vontikoppal",
+          "pincode": "570002"
+        },
+        {
+          "name": "Hebbal",
+          "pincode": "570016"
+        },
+        {
+          "name": "Bannimantap",
+          "pincode": "570015"
+        }
+      ],
+      "restaurant_count": 3
+    },
+    {
+      "name": "Mangaluru",
+      "areas": [
+        {
+          "name": "Hampankatta",
+          "pincode": "575001"
+        },
+        {
+          "name": "Kadri",
+          "pincode": "575003"
+        },
+        {
+          "name": "Bejai",
+          "pincode": "575004"
+        },
+        {
+          "name": "Kankanady",
+          "pincode": "575002"
+        },
+        {
+          "name": "Mangaladevi",
+          "pincode": "575003"
+        },
+        {
+          "name": "Surathkal",
+          "pincode": "575014"
+        },
+        {
+          "name": "Balmatta",
+          "pincode": "575001"
+        },
+        {
+          "name": "Padil",
+          "pincode": "575007"
+        }
+      ],
+      "restaurant_count": 3
+    },
+    {
+      "name": "Hubballi-Dharwad",
+      "areas": [
+        {
+          "name": "Vidyanagar",
+          "pincode": "580021"
+        },
+        {
+          "name": "Gokul Road",
+          "pincode": "580030"
+        },
+        {
+          "name": "Dharwad",
+          "pincode": "580001"
+        },
+        {
+          "name": "Unkal",
+          "pincode": "580031"
+        },
+        {
+          "name": "Navanagar",
+          "pincode": "580025"
+        },
+        {
+          "name": "Keshwapur",
+          "pincode": "580023"
+        },
+        {
+          "name": "Raj Nagar",
+          "pincode": "580032"
+        },
+        {
+          "name": "Saptapur",
+          "pincode": "580001"
+        }
+      ],
+      "restaurant_count": 3
+    }
+  ]
+}

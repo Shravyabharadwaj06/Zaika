@@ -9,7 +9,7 @@ scripts/setup.sh
 scripts/run_all.sh        # backend :8000, frontend :5173, model :8001 if available
 ```
 
-- Open http://localhost:5173 in Chrome/Edge, allow microphone access if you want to speak; you can also **type** every line into the voice panel's text box (the panel is visible on every page, bottom-right).
+- Open http://localhost:5173 in Chrome/Edge, allow microphone access if you want to speak; you can also **type** every line into the voice panel's text box (the full panel is docked on Home; on other pages tap the floating orange mic to open it).
 - Check the panel header says **Live voice channel** (green dot). "REST fallback" also works.
 - Keep `curl http://127.0.0.1:8000/api/health` handy to show provider/NLU status if asked.
 - If the room is noisy, have a backup recording or rely on typing — the transcript bubbles make the flow easy to follow.
@@ -20,7 +20,7 @@ scripts/run_all.sh        # backend :8000, frontend :5173, model :8001 if availa
 
 > "Most food apps assume you can read English menus, navigate categories and type. Zaika lets you just say what you want — in English, Hindi or Kannada — and it confirms every rupee before ordering."
 
-Show the **Home page**: hero with example prompts, cuisine categories, 15 Bengaluru restaurants. Point to the assistant greeting: *"Hi Divya! What would you like to order today?"*
+Show the **Home page**: hero with example prompts, cuisine categories, and 15 Bengaluru restaurants (24 restaurants across four serviceable cities in total). Point to the assistant greeting: *"Hi Divya! What would you like to order today?"*
 
 ## 2. Happy path — English voice order (~90 s)
 
@@ -84,13 +84,24 @@ Mixed: "mujhe ek idli under 100 chahiye" is handled as code-mixed Hinglish (see 
 1. Reload Home (fresh session). Say/type "idli under 100".
 2. On the first option card tap **Add** → tap the restaurant name link → restaurant page opens with the item highlighted and the sticky **View Cart** bar showing count and ₹ total.
 3. Tap the cart bar → **Cart** page shows the live bill breakdown: Item total, Packaging, Delivery, Platform fee, GST, **To pay**.
-4. **Proceed to checkout** → pick **Cash on Delivery** (the **Place order** button is disabled until a payment method is chosen — same rule as voice) → **Place order** → tracking page for the new order.
-5. Go back to Home/cart: cart is empty after ordering.
-6. Ask the voice panel "where is my order?" — it knows the touch order too (same session cart/order).
+4. In the cart or checkout, apply **WELCOME50** in the coupon box: discount appears as its own bill line, GST is recalculated on the discounted subtotal and the total drops. Remove it and re-apply to show the live update.
+5. **Proceed to checkout** → pick **Cash on Delivery** (the **Place order** button is disabled until a payment method is chosen — same rule as voice) → **Place order** → tracking page for the new order.
+6. Go back to Home/cart: cart is empty after ordering.
+7. Tap the floating mic and ask "where is my order?" — it knows the touch order too (same session cart/order).
 
 **Talking point:** voice and touch are not two apps — they share one session, one cart, one bill and one order history.
 
-## 7. Fallbacks (~30 s, optional)
+## 7. Multi-city location, profile and offers (~60 s)
+
+1. Tap the header location. The dialog lists saved addresses (**Home**, **College**, **Family Home** in Mysuru) and four serviceable cities. Pick **Family Home** → Home reloads with Mysuru restaurants and the greeting updates to the area (`Gokulam`). Pick **Bengaluru → Home** to return.
+2. Open the location dialog again → **Explore cities** → **Mangaluru** → **Kadri** (pincode autofills `575003`). Home now shows Mangaluru restaurants only; no saved address is selected yet.
+3. Add a dish from a Mangaluru restaurant and go to **Checkout**: the page explains that an address in Mangaluru is needed, hides out-of-city addresses and offers an inline address form. Save a Mangaluru address → it becomes the session address → apply **COASTAL15** (15% capped) → pick **Cash on Delivery** → **Place order** → tracking shows the Mangaluru address and discounted total.
+4. Open **Offers** in the header: offers filter by the active city; city-specific offers such as **MYSURU40** appear when Mysuru is selected. Try an ineligible code in cart to show the backend explanation (e.g. minimum subtotal or wrong restaurant/city).
+5. Open **Profile** (header greeting): edit name/phone/language → **Save profile**; the greeting updates immediately. Add an address with city/area selection and pincode autofill, edit it, set another address as **Default**, then delete an address (the default falls back to the next one). Profile and address changes survive a backend restart in SQLite.
+
+**Talking point:** every location is browsable, but checkout is safe: orders can only be placed to a saved address in the city you are ordering from, and offers are validated server-side.
+
+## 8. Fallbacks (~30 s, optional)
 
 | Demo | How | What to point out |
 |---|---|---|
@@ -100,9 +111,9 @@ Mixed: "mujhe ek idli under 100 chahiye" is handled as code-mixed Hinglish (see 
 | Vague yes | At the bill confirmation say "maybe later" / "hmm" | No order is placed. |
 | MCP unavailable | Set `FOOD_PROVIDER=swiggy_mcp` without a URL/token | Backend logs a warning, `/api/health` still reports `mock`, app keeps working. |
 
-## 8. Wrap-up (~15 s)
+## 9. Wrap-up (~15 s)
 
-- Show `/api/health` or the test summary: **65 backend tests** including **18 conversation fixtures** in English/Hindi/Kannada/Hinglish, plus the TypeScript-safe production build.
+- Show `/api/health` or the test summary: **73 backend tests** including **18 conversation fixtures** in English/Hindi/Kannada/Hinglish, plus multi-city, profile/address, offers and order persistence coverage, plus the TypeScript-safe production build.
 - Person B's slide: Gemini-backed `/predict` vs rule-based baseline by language (`ml/evaluation`).
 - Close on: *"Voice-first, multilingual, budget-aware, and safe — it never orders without a clear yes. Don't navigate. Just speak."*
 
@@ -110,6 +121,6 @@ Mixed: "mujhe ek idli under 100 chahiye" is handled as code-mixed Hinglish (see 
 
 ## Backup
 
-- Pre-record a screen capture of sections 2–6 (with audio) and keep it in `docs/images/` or linked from the submission; if the mic or network misbehaves live, play the clip and narrate over it.
+- Pre-record a screen capture of sections 2–7 (with audio) and keep it in `docs/images/` or linked from the submission; if the mic or network misbehaves live, play the clip and narrate over it.
 - A typed dry run of every line above also demos the full product without a microphone.
 - Reset between runs: restart the backend (clears in-memory sessions) or just reload the page (new session); the cart starts empty.

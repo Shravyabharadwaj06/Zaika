@@ -12,7 +12,7 @@ from __future__ import annotations
 import httpx
 
 from ..config import Settings
-from ..schemas import Address, CartLine, MenuItem, Order, Restaurant, RestaurantWithMenu, SearchOption, User
+from ..schemas import Address, CartLine, MenuItem, Offer, Order, Restaurant, RestaurantWithMenu, SearchOption, User
 from .base import FoodProvider, FoodProviderError
 
 
@@ -58,10 +58,10 @@ class SwiggyMcpProvider(FoodProvider):
         return result
 
     # ------------------------------------------------------------------ catalogue
-    def list_restaurants(self, query=None, cuisine=None, veg_only=False, max_cost_for_two=None, limit=20) -> list[Restaurant]:
+    def list_restaurants(self, query=None, cuisine=None, veg_only=False, max_cost_for_two=None, limit=20, city=None) -> list[Restaurant]:
         data = self._call("search_restaurants", {
             "query": query or "", "cuisine": cuisine, "veg_only": veg_only,
-            "max_cost_for_two": max_cost_for_two, "limit": limit,
+            "max_cost_for_two": max_cost_for_two, "limit": limit, "city": city,
         })
         return [Restaurant.model_validate(row) for row in data.get("restaurants", [])]
 
@@ -85,10 +85,10 @@ class SwiggyMcpProvider(FoodProvider):
         row = data.get("item")
         return MenuItem.model_validate(row) if row else None
 
-    def search_items(self, query=None, budget=None, diet=None, cuisine=None, restaurant_id=None, limit=5) -> list[SearchOption]:
+    def search_items(self, query=None, budget=None, diet=None, cuisine=None, restaurant_id=None, limit=5, city=None) -> list[SearchOption]:
         data = self._call("search_items", {
             "query": query or "", "budget": budget, "diet": diet,
-            "cuisine": cuisine, "restaurant_id": restaurant_id, "limit": limit,
+            "cuisine": cuisine, "restaurant_id": restaurant_id, "limit": limit, "city": city,
         })
         options: list[SearchOption] = []
         for row in data.get("options", []):
@@ -107,11 +107,12 @@ class SwiggyMcpProvider(FoodProvider):
     def quote(self, lines: list[CartLine]) -> dict:
         return self._call("quote", {"items": [line.model_dump() for line in lines]})
 
-    def place_order(self, session_id, user_id, lines, address: Address, payment_mode: str) -> Order:
+    def place_order(self, session_id, user_id, lines, address: Address, payment_mode: str, offer: Offer | None = None) -> Order:
         data = self._call("place_order", {
             "session_id": session_id, "user_id": user_id,
             "items": [line.model_dump() for line in lines],
             "address": address.model_dump(), "payment_mode": payment_mode,
+            "offer_code": offer.code if offer else None,
         })
         return Order.model_validate(data["order"])
 

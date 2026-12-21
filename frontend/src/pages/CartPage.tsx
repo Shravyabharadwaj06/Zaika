@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { BillBreakdown } from "../components/BillBreakdown";
+import { CouponBox } from "../components/CouponBox";
 import { CartIcon, MicIcon } from "../components/Icons";
 import { useApp } from "../state/AppContext";
 
@@ -120,6 +121,7 @@ export function CartPage() {
           </section>
 
           <aside className="space-y-4">
+            <CouponBox />
             <BillBreakdown bill={bill} highlight={highlight?.target === "bill"} />
             <Link
               to="/checkout"

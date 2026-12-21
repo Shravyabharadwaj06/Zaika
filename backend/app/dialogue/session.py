@@ -24,6 +24,9 @@ class Session:
     payment_mode: str | None = None
     address_id: str | None = None
     address_confirmed: bool = False
+    offer_code: str | None = None
+    city: str | None = None
+    area: str | None = None
     last_question: str | None = None
     last_order_id: str | None = None
     last_intent: str = "unknown"
@@ -47,6 +50,7 @@ class Session:
         self.payment_mode = None
         self.address_confirmed = False
         self.address_id = None
+        self.offer_code = None
         self.last_question = None
         self.over_budget_ack = False
 

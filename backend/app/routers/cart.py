@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from .. import deps
 from ..dialogue.session import session_store
+from ..offers import get_offer, validate_offer
 from ..schemas import Cart, CartLine
 from ..services.session_service import build_cart
 
@@ -20,6 +21,10 @@ class AddItemRequest(BaseModel):
 
 class UpdateQuantityRequest(BaseModel):
     quantity: int = Field(ge=0, le=20)
+
+
+class ApplyOfferRequest(BaseModel):
+    code: str = Field(min_length=1, max_length=40)
 
 
 def _session_or_404(session_id: str):
@@ -37,6 +42,7 @@ def _add(session, item_id: str, quantity: int) -> Cart:
     # single-restaurant cart, same rule as the dialogue manager
     if session.cart and session.cart[0].restaurant_id != item.restaurant_id:
         session.cart = []
+        session.offer_code = None
     line = next((existing for existing in session.cart if existing.item_id == item_id), None)
     if line:
         line.quantity = min(20, line.quantity + quantity)
@@ -91,4 +97,28 @@ def remove_item(session_id: str, item_id: str) -> Cart:
 def clear_cart(session_id: str) -> Cart:
     session = _session_or_404(session_id)
     session.cart = []
+    session.offer_code = None
+    return build_cart(session, deps.provider)
+
+
+@router.post("/{session_id}/offer", response_model=Cart)
+def apply_offer(session_id: str, request: ApplyOfferRequest) -> Cart:
+    session = _session_or_404(session_id)
+    offer = get_offer(request.code)
+    if offer is None:
+        raise HTTPException(status_code=400, detail="That offer code is not valid. Check the Offers page for live codes.")
+    if not session.cart:
+        raise HTTPException(status_code=400, detail="Add items to your cart before applying an offer.")
+    restaurant = deps.provider.get_restaurant(session.cart[0].restaurant_id)
+    error = validate_offer(offer, session.cart, restaurant)
+    if error:
+        raise HTTPException(status_code=400, detail=error)
+    session.offer_code = offer.code
+    return build_cart(session, deps.provider)
+
+
+@router.delete("/{session_id}/offer", response_model=Cart)
+def remove_offer(session_id: str) -> Cart:
+    session = _session_or_404(session_id)
+    session.offer_code = None
     return build_cart(session, deps.provider)

@@ -4,22 +4,25 @@ from __future__ import annotations
 
 import json
 import re
+import uuid
 from functools import cached_property
 from pathlib import Path
 
 from ..config import get_settings
+from ..offers import validate_offer
 from ..pricing import compute_bill
 from ..schemas import (
     Address,
     CartLine,
     MenuItem,
+    Offer,
     Order,
     Restaurant,
     RestaurantWithMenu,
     SearchOption,
     User,
 )
-from ..store import order_store
+from ..store import order_store, profile_store
 from .base import FoodProvider, FoodProviderError
 
 # Latin + Devanagari + Kannada aliases mapped to canonical English dish words.
@@ -195,11 +198,15 @@ class MockFoodProvider(FoodProvider):
         veg_only: bool = False,
         max_cost_for_two: float | None = None,
         limit: int = 20,
+        city: str | None = None,
     ) -> list[Restaurant]:
         tokens = normalize_query(query)
         cuisine_key = (cuisine or "").strip().lower()
+        city_key = (city or "").strip().lower()
         results: list[Restaurant] = []
         for restaurant in self.restaurants:
+            if city_key and restaurant.city.lower() != city_key:
+                continue
             haystack = " ".join(
                 [restaurant.name, restaurant.area, *restaurant.cuisines, *restaurant.tags]
             ).lower()
@@ -239,10 +246,12 @@ class MockFoodProvider(FoodProvider):
         cuisine: str | None = None,
         restaurant_id: str | None = None,
         limit: int = 5,
+        city: str | None = None,
     ) -> list[SearchOption]:
         tokens = normalize_query(query)
         diet = (diet or "").lower()
         cuisine_key = (cuisine or "").strip().lower()
+        city_key = (city or "").strip().lower()
         results: list[tuple[float, SearchOption]] = []
 
         for item in self.items:
@@ -252,6 +261,8 @@ class MockFoodProvider(FoodProvider):
                 continue
             restaurant = self._restaurant_by_id.get(item.restaurant_id)
             if not restaurant:
+                continue
+            if city_key and restaurant.city.lower() != city_key:
                 continue
             if diet == "veg" and not item.veg:
                 continue
@@ -299,15 +310,123 @@ class MockFoodProvider(FoodProvider):
         return [option for _, option in results[:limit]]
 
     # ----------------------------------------------------------------------- users
-    def get_user(self, user_id: str) -> User | None:
+    def _seed_user(self, user_id: str) -> User | None:
         for user in self.users:
             if user.id == user_id:
                 return user
         return self.users[0] if self.users else None
 
+    def _hydrate_user(self, seed: User) -> User:
+        saved = profile_store.get(seed.id)
+        if saved:
+            try:
+                return User.model_validate({**seed.model_dump(mode="json"), **saved})
+            except Exception:  # pragma: no cover - corrupt override falls back to seed
+                pass
+        return seed.model_copy(deep=True)
+
+    def _require_user(self, user_id: str) -> User:
+        seed = self._seed_user(user_id)
+        if not seed or seed.id != user_id:
+            raise FoodProviderError("User not found")
+        return self._hydrate_user(seed)
+
+    def _save_user(self, user: User) -> User:
+        profile_store.save(user)
+        return user.model_copy(deep=True)
+
+    def get_user(self, user_id: str) -> User | None:
+        seed = self._seed_user(user_id)
+        if not seed:
+            return None
+        return self._hydrate_user(seed)
+
+    def update_user(
+        self,
+        user_id: str,
+        *,
+        name: str | None = None,
+        phone: str | None = None,
+        preferred_language: str | None = None,
+    ) -> User:
+        user = self._require_user(user_id)
+        updates: dict = {}
+        if name is not None:
+            updates["name"] = name.strip()
+        if phone is not None:
+            updates["phone"] = phone.strip()
+        if preferred_language is not None:
+            updates["preferred_language"] = preferred_language
+        if not updates:
+            return user
+        return self._save_user(user.model_copy(update=updates))
+
+    def add_address(self, user_id: str, address: Address) -> User:
+        user = self._require_user(user_id)
+        new_address = address.model_copy(deep=True)
+        existing_ids = {item.id for item in user.addresses}
+        if not new_address.id or new_address.id in existing_ids:
+            new_address.id = "addr-" + uuid.uuid4().hex[:6]
+        addresses = list(user.addresses)
+        if not addresses:
+            new_address.is_default = True
+        if new_address.is_default:
+            addresses = [item.model_copy(update={"is_default": False}) for item in addresses]
+        addresses.append(new_address)
+        return self._save_user(user.model_copy(update={"addresses": addresses}))
+
+    def update_address(self, user_id: str, address_id: str, updates: dict) -> User:
+        user = self._require_user(user_id)
+        addresses = [item.model_copy(deep=True) for item in user.addresses]
+        target = next((item for item in addresses if item.id == address_id), None)
+        if target is None:
+            raise FoodProviderError("Address not found")
+        allowed = {"label", "line1", "line2", "area", "city", "pincode", "is_default"}
+        for key, value in updates.items():
+            if key in allowed and value is not None:
+                setattr(target, key, value)
+        if target.is_default:
+            for item in addresses:
+                if item.id != target.id:
+                    item.is_default = False
+        if not any(item.is_default for item in addresses):
+            addresses[0].is_default = True
+        return self._save_user(user.model_copy(update={"addresses": addresses}))
+
+    def delete_address(self, user_id: str, address_id: str) -> User:
+        user = self._require_user(user_id)
+        addresses = [item.model_copy(deep=True) for item in user.addresses]
+        target = next((item for item in addresses if item.id == address_id), None)
+        if target is None:
+            raise FoodProviderError("Address not found")
+        if len(addresses) <= 1:
+            raise FoodProviderError("Keep at least one saved delivery address.")
+        was_default = target.is_default
+        addresses = [item for item in addresses if item.id != address_id]
+        if was_default or not any(item.is_default for item in addresses):
+            addresses[0].is_default = True
+        return self._save_user(user.model_copy(update={"addresses": addresses}))
+
+    def list_locations(self) -> list[dict]:
+        path = self.data_dir / "locations.json"
+        try:
+            data = json.loads(path.read_text())
+        except (OSError, json.JSONDecodeError):
+            return []
+        counts: dict[str, int] = {}
+        for restaurant in self.restaurants:
+            counts[restaurant.city] = counts.get(restaurant.city, 0) + 1
+        cities = []
+        for city in data.get("cities", []):
+            name = city.get("name", "")
+            if not name:
+                continue
+            cities.append({**city, "restaurant_count": counts.get(name, 0)})
+        return cities
+
     # ---------------------------------------------------------------------- orders
-    def quote(self, lines: list[CartLine]) -> dict:
-        return compute_bill(lines).model_dump()
+    def quote(self, lines: list[CartLine], offer: Offer | None = None) -> dict:
+        return compute_bill(lines, offer).model_dump()
 
     def place_order(
         self,
@@ -316,6 +435,7 @@ class MockFoodProvider(FoodProvider):
         lines: list[CartLine],
         address: Address,
         payment_mode: str,
+        offer: Offer | None = None,
     ) -> Order:
         if not lines:
             raise FoodProviderError("Cannot place an order with an empty cart")
@@ -327,7 +447,11 @@ class MockFoodProvider(FoodProvider):
         restaurant = self.get_restaurant(restaurant_id)
         if not restaurant:
             raise FoodProviderError(f"Unknown restaurant {restaurant_id}")
-        bill = compute_bill(lines)
+        if offer is not None:
+            error = validate_offer(offer, lines, restaurant)
+            if error:
+                raise FoodProviderError(error)
+        bill = compute_bill(lines, offer)
         return order_store.create_order(
             session_id=session_id,
             user_id=user_id,

@@ -10,7 +10,7 @@ from ..config import get_settings
 from ..dialogue.session import session_store
 from ..i18n import normalize_language
 from ..schemas import Cart, Language, Address, User
-from ..services.session_service import build_cart
+from ..services.session_service import build_cart, initialise_session_location, location_payload
 from ..voice import tts
 
 router = APIRouter(prefix="/api", tags=["session"])
@@ -21,11 +21,20 @@ class SessionStartRequest(BaseModel):
     user_id: str | None = None
 
 
+class LocationInfo(BaseModel):
+    address_id: str | None = None
+    city: str = "Bengaluru"
+    area: str = ""
+    label: str = "Bengaluru"
+    address: Address | None = None
+
+
 class SessionStartResponse(BaseModel):
     session_id: str
     language: Language
     user: User
     addresses: list[Address]
+    location: LocationInfo
     cart: Cart
     greeting: str
     ask: str | None = None
@@ -41,6 +50,7 @@ def start_session(request: SessionStartRequest | None = None) -> SessionStartRes
     language = normalize_language(request.language or settings.default_language)
     session = session_store.create(user_id, language)
     user = deps.provider.get_user(user_id)
+    initialise_session_location(session, user)
     greeting = deps.manager.greeting(session, user)
     speech = tts.synthesize(greeting.reply, language)
     return SessionStartResponse(
@@ -48,6 +58,7 @@ def start_session(request: SessionStartRequest | None = None) -> SessionStartRes
         language=language,  # type: ignore[arg-type]
         user=user or User(id=user_id, name="Guest"),
         addresses=user.addresses if user else [],
+        location=LocationInfo(**location_payload(session, user)),
         cart=build_cart(session, deps.provider),
         greeting=greeting.reply,
         ask=greeting.ask,
@@ -70,4 +81,5 @@ def get_session(session_id: str) -> dict:
         "last_order_id": session.last_order_id,
         "cart": build_cart(session, deps.provider).model_dump(mode="json"),
         "addresses": [a.model_dump(mode="json") for a in (user.addresses if user else [])],
+        "location": location_payload(session, user),
     }

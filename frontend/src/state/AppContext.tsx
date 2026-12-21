@@ -16,6 +16,7 @@ import type {
   Address,
   Cart,
   Language,
+  LocationInfo,
   Order,
   SearchOption,
   SessionStartResponse,
@@ -46,6 +47,7 @@ interface AppContextValue {
   sessionId: string | null;
   user: User | null;
   addresses: Address[];
+  location: LocationInfo;
   language: Language;
   cart: Cart | null;
   bill: Cart["bill"] | null;
@@ -61,6 +63,13 @@ interface AppContextValue {
   setVoiceState: (state: VoiceState) => void;
   setNeedsTextInput: (value: boolean) => void;
   setLanguage: (language: Language) => void;
+  updateProfile: (input: { name?: string; phone?: string; preferred_language?: Language }) => Promise<User>;
+  addAddress: (input: Omit<Address, "id">) => Promise<User>;
+  updateAddress: (addressId: string, input: Partial<Omit<Address, "id">>) => Promise<User>;
+  deleteAddress: (addressId: string) => Promise<User>;
+  updateLocation: (input: { addressId?: string; city?: string; area?: string }) => Promise<void>;
+  applyOffer: (code: string) => Promise<Cart>;
+  removeOffer: () => Promise<Cart>;
   sendTurn: (input: { text?: string; audioBase64?: string; audioMime?: string }) => Promise<void>;
   addToCart: (itemId: string, quantity?: number) => Promise<void>;
   updateQuantity: (itemId: string, quantity: number) => Promise<void>;
@@ -77,9 +86,38 @@ const AppContext = createContext<AppContextValue | null>(null);
 const LANG_KEY = "zaika.language";
 const ORDER_KEY = "zaika.lastOrderId";
 
+const EMPTY_BILL: Cart["bill"] = {
+  lines: [],
+  subtotal: 0,
+  discount: 0,
+  offer_code: null,
+  offer_title: null,
+  packaging: 0,
+  delivery: 0,
+  platform: 0,
+  gst: 0,
+  total: 0,
+  free_delivery: false,
+  currency: "INR",
+};
+
 function loadLanguage(): Language {
   const saved = window.localStorage.getItem(LANG_KEY);
   return saved === "hi" || saved === "kn" || saved === "en" ? saved : "en";
+}
+
+function locationFromAddresses(addresses: Address[]): LocationInfo {
+  const preferred = addresses.find((address) => address.is_default) ?? addresses[0];
+  if (!preferred) {
+    return { address_id: null, city: "Bengaluru", area: "", label: "Bengaluru", address: null };
+  }
+  return {
+    address_id: preferred.id,
+    city: preferred.city,
+    area: preferred.area,
+    label: `${preferred.area}, ${preferred.city}`,
+    address: preferred,
+  };
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -89,6 +127,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
+  const [location, setLocation] = useState<LocationInfo>({
+    address_id: null,
+    city: "Bengaluru",
+    area: "",
+    label: "Bengaluru",
+    address: null,
+  });
   const [language, setLanguageState] = useState<Language>(loadLanguage);
   const [cart, setCart] = useState<Cart | null>(null);
   const [options, setOptions] = useState<SearchOption[]>([]);
@@ -203,6 +248,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setSessionId(started.session_id);
         setUser(started.user);
         setAddresses(started.addresses ?? started.user.addresses ?? []);
+        setLocation(started.location ?? locationFromAddresses(started.addresses ?? started.user.addresses ?? []));
         setCart(started.cart);
         setLanguageState(started.language);
         pushMessage("assistant", started.greeting, "Zaika");
@@ -323,6 +369,99 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const applyUser = useCallback((updated: User) => {
+    setUser(updated);
+    setAddresses(updated.addresses);
+  }, []);
+
+  const updateLocation = useCallback(
+    async (input: { addressId?: string; city?: string; area?: string }) => {
+      const sid = sessionRef.current;
+      if (!sid) return;
+      const payload: { address_id?: string; city?: string; area?: string } = {};
+      if (input.addressId) payload.address_id = input.addressId;
+      if (input.city) payload.city = input.city;
+      if (input.area) payload.area = input.area;
+      const result = await api.updateLocation(sid, payload);
+      setLocation(result.location);
+      if (result.user) applyUser(result.user);
+      setCart(result.cart);
+    },
+    [applyUser],
+  );
+
+  const updateProfile = useCallback(
+    async (input: { name?: string; phone?: string; preferred_language?: Language }) => {
+      if (!user) throw new Error("Profile is not ready yet");
+      const updated = await api.updateProfile(user.id, input);
+      applyUser(updated);
+      if (
+        input.preferred_language &&
+        (updated.preferred_language === "en" ||
+          updated.preferred_language === "hi" ||
+          updated.preferred_language === "kn") &&
+        updated.preferred_language !== languageRef.current
+      ) {
+        setLanguage(updated.preferred_language);
+      }
+      return updated;
+    },
+    [applyUser, setLanguage, user],
+  );
+
+  const addAddress = useCallback(
+    async (input: Omit<Address, "id">) => {
+      if (!user) throw new Error("Profile is not ready yet");
+      const updated = await api.addAddress(user.id, input);
+      applyUser(updated);
+      return updated;
+    },
+    [applyUser, user],
+  );
+
+  const updateAddress = useCallback(
+    async (addressId: string, input: Partial<Omit<Address, "id">>) => {
+      if (!user) throw new Error("Profile is not ready yet");
+      const updated = await api.updateAddress(user.id, addressId, input);
+      applyUser(updated);
+      if (location.address_id === addressId) {
+        await updateLocation({ addressId });
+      }
+      return updated;
+    },
+    [applyUser, location.address_id, updateLocation, user],
+  );
+
+  const deleteAddress = useCallback(
+    async (addressId: string) => {
+      if (!user) throw new Error("Profile is not ready yet");
+      const updated = await api.deleteAddress(user.id, addressId);
+      applyUser(updated);
+      if (location.address_id === addressId || !updated.addresses.some((a) => a.id === location.address_id)) {
+        const fallback = updated.addresses.find((a) => a.is_default) ?? updated.addresses[0];
+        if (fallback) await updateLocation({ addressId: fallback.id });
+      }
+      return updated;
+    },
+    [applyUser, location.address_id, updateLocation, user],
+  );
+
+  const applyOffer = useCallback(async (code: string) => {
+    const sid = sessionRef.current;
+    if (!sid) throw new Error("Session not ready");
+    const updated = await api.applyOffer(sid, code);
+    setCart(updated);
+    return updated;
+  }, []);
+
+  const removeOffer = useCallback(async () => {
+    const sid = sessionRef.current;
+    if (!sid) throw new Error("Session not ready");
+    const updated = await api.removeOffer(sid);
+    setCart(updated);
+    return updated;
+  }, []);
+
   const runCartAction = useCallback(async (action: () => Promise<Cart>) => {
     setCartBusy(true);
     try {
@@ -387,7 +526,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       window.localStorage.setItem(ORDER_KEY, order.id);
       setCart((current) =>
         current
-          ? { ...current, lines: [], item_count: 0, restaurant_id: null, restaurant_name: null, bill: { ...current.bill, lines: [], subtotal: 0, packaging: 0, delivery: 0, platform: 0, gst: 0, total: 0, free_delivery: false } }
+          ? { ...current, lines: [], offer: null, item_count: 0, restaurant_id: null, restaurant_name: null, bill: EMPTY_BILL }
           : current,
       );
       return order;
@@ -405,6 +544,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       sessionId,
       user,
       addresses,
+      location,
       language,
       cart,
       bill: cart?.bill ?? null,
@@ -420,6 +560,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setVoiceState,
       setNeedsTextInput,
       setLanguage,
+      updateProfile,
+      addAddress,
+      updateAddress,
+      deleteAddress,
+      updateLocation,
+      applyOffer,
+      removeOffer,
       sendTurn,
       addToCart,
       updateQuantity,
@@ -431,8 +578,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       clearHighlight,
     }),
     [
-      ready, bootError, sessionId, user, addresses, language, cart, options, lastTurn, messages,
-      voiceState, wsState, needsTextInput, highlight, lastOrderId, cartBusy, setLanguage, sendTurn,
+      ready, bootError, sessionId, user, addresses, location, language, cart, options, lastTurn, messages,
+      voiceState, wsState, needsTextInput, highlight, lastOrderId, cartBusy, setLanguage, updateProfile,
+      addAddress, updateAddress, deleteAddress, updateLocation, applyOffer, removeOffer, sendTurn,
       addToCart, updateQuantity, removeItem, clearCart, refreshCart, placeOrder, trackOrder, clearHighlight,
     ],
   );
