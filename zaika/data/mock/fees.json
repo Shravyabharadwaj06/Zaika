@@ -1,1 +1,11 @@
-{}
+{
+  "currency": "INR",
+  "delivery_fee": 35,
+  "delivery_fee_free_above": 499,
+  "platform_fee_pct": 3.0,
+  "platform_fee_max": 25,
+  "packaging_charge_per_item": 6,
+  "gst_pct": 5.0,
+  "rain_fee": 0,
+  "rounding": "nearest_rupee"
+}

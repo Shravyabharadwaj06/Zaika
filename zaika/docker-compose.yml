@@ -2,18 +2,36 @@ services:
   frontend:
     build: ./frontend
     ports: ["5173:5173"]
-    env_file: .env
+    environment:
+      # Inside compose the Vite dev server proxies /api and /ws to the backend container.
+      VITE_DEV_BACKEND: http://backend:8000
+      VITE_API_BASE: ""
+      VITE_WS_URL: ""
     depends_on: [backend]
 
   backend:
     build: ./backend
     ports: ["8000:8000"]
-    env_file: .env
-    depends_on: [model]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATA_DIR: /app/data/mock
+      DATABASE_URL: sqlite:////data/zaika.db
+      NLU_URL: http://model:8001
+      ASR_PROVIDER: ${ASR_PROVIDER:-auto}
+      TTS_PROVIDER: ${TTS_PROVIDER:-auto}
     volumes:
-      - ./data/mock:/app/data/mock
+      - ./data/mock:/app/data/mock:ro
+      - zaika-data:/data
+    depends_on: [model]
 
   model:
     build: ./ml
     ports: ["8001:8001"]
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
+
+volumes:
+  zaika-data:

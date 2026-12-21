@@ -1,1 +1,308 @@
-[]
+[
+  {
+    "id": "dosa-corner",
+    "name": "Dosa Corner",
+    "area": "Indiranagar",
+    "city": "Bengaluru",
+    "cuisines": [
+      "South Indian",
+      "Breakfast"
+    ],
+    "rating": 4.4,
+    "rating_count": 8123,
+    "delivery_time_min": 22,
+    "cost_for_two": 250,
+    "veg_only": false,
+    "tags": [
+      "budget",
+      "tiffin",
+      "bestseller"
+    ],
+    "image": "dosa-corner"
+  },
+  {
+    "id": "idli-express",
+    "name": "Idli Express",
+    "area": "Jayanagar",
+    "city": "Bengaluru",
+    "cuisines": [
+      "South Indian",
+      "Tiffin"
+    ],
+    "rating": 4.3,
+    "rating_count": 5410,
+    "delivery_time_min": 18,
+    "cost_for_two": 180,
+    "veg_only": true,
+    "tags": [
+      "budget",
+      "tiffin"
+    ],
+    "image": "idli-express"
+  },
+  {
+    "id": "udupi-sagar",
+    "name": "Udupi Sagar",
+    "area": "Malleshwaram",
+    "city": "Bengaluru",
+    "cuisines": [
+      "South Indian",
+      "Udupi"
+    ],
+    "rating": 4.5,
+    "rating_count": 12980,
+    "delivery_time_min": 25,
+    "cost_for_two": 300,
+    "veg_only": true,
+    "tags": [
+      "bestseller",
+      "family"
+    ],
+    "image": "udupi-sagar"
+  },
+  {
+    "id": "namma-tiffin-room",
+    "name": "Namma Tiffin Room",
+    "area": "Basavanagudi",
+    "city": "Bengaluru",
+    "cuisines": [
+      "South Indian",
+      "Home Style"
+    ],
+    "rating": 4.2,
+    "rating_count": 2210,
+    "delivery_time_min": 28,
+    "cost_for_two": 200,
+    "veg_only": true,
+    "tags": [
+      "budget",
+      "tiffin"
+    ],
+    "image": "namma-tiffin-room"
+  },
+  {
+    "id": "biryani-bhavan",
+    "name": "Biryani Bhavan",
+    "area": "Koramangala",
+    "city": "Bengaluru",
+    "cuisines": [
+      "Biryani",
+      "North Indian",
+      "Mughlai"
+    ],
+    "rating": 4.4,
+    "rating_count": 18320,
+    "delivery_time_min": 32,
+    "cost_for_two": 450,
+    "veg_only": false,
+    "tags": [
+      "bestseller",
+      "spicy"
+    ],
+    "image": "biryani-bhavan"
+  },
+  {
+    "id": "punjabi-tadka",
+    "name": "Punjabi Tadka",
+    "area": "HSR Layout",
+    "city": "Bengaluru",
+    "cuisines": [
+      "North Indian",
+      "Punjabi"
+    ],
+    "rating": 4.1,
+    "rating_count": 6540,
+    "delivery_time_min": 34,
+    "cost_for_two": 400,
+    "veg_only": false,
+    "tags": [
+      "family",
+      "spicy"
+    ],
+    "image": "punjabi-tadka"
+  },
+  {
+    "id": "wok-and-roll",
+    "name": "Wok & Roll",
+    "area": "Indiranagar",
+    "city": "Bengaluru",
+    "cuisines": [
+      "Chinese",
+      "Asian"
+    ],
+    "rating": 4.0,
+    "rating_count": 3980,
+    "delivery_time_min": 30,
+    "cost_for_two": 350,
+    "veg_only": false,
+    "tags": [
+      "spicy",
+      "late-night"
+    ],
+    "image": "wok-and-roll"
+  },
+  {
+    "id": "pizza-piazza",
+    "name": "Pizza Piazza",
+    "area": "Koramangala",
+    "city": "Bengaluru",
+    "cuisines": [
+      "Italian",
+      "Pizza",
+      "Fast Food"
+    ],
+    "rating": 4.2,
+    "rating_count": 9840,
+    "delivery_time_min": 26,
+    "cost_for_two": 500,
+    "veg_only": false,
+    "tags": [
+      "family",
+      "bestseller"
+    ],
+    "image": "pizza-piazza"
+  },
+  {
+    "id": "chaat-gali",
+    "name": "Chaat Gali",
+    "area": "Jayanagar",
+    "city": "Bengaluru",
+    "cuisines": [
+      "Street Food",
+      "Snacks"
+    ],
+    "rating": 4.1,
+    "rating_count": 4310,
+    "delivery_time_min": 20,
+    "cost_for_two": 150,
+    "veg_only": true,
+    "tags": [
+      "budget",
+      "evening"
+    ],
+    "image": "chaat-gali"
+  },
+  {
+    "id": "thali-house",
+    "name": "Thali House",
+    "area": "Banashankari",
+    "city": "Bengaluru",
+    "cuisines": [
+      "North Indian",
+      "Thali",
+      "Home Style"
+    ],
+    "rating": 4.3,
+    "rating_count": 7820,
+    "delivery_time_min": 29,
+    "cost_for_two": 300,
+    "veg_only": true,
+    "tags": [
+      "family",
+      "unlimited"
+    ],
+    "image": "thali-house"
+  },
+  {
+    "id": "rolls-and-wraps",
+    "name": "Rolls & Wraps",
+    "area": "BTM Layout",
+    "city": "Bengaluru",
+    "cuisines": [
+      "Rolls",
+      "Fast Food"
+    ],
+    "rating": 3.9,
+    "rating_count": 2870,
+    "delivery_time_min": 24,
+    "cost_for_two": 220,
+    "veg_only": false,
+    "tags": [
+      "budget",
+      "late-night"
+    ],
+    "image": "rolls-and-wraps"
+  },
+  {
+    "id": "sagar-cool-bar",
+    "name": "Sagar Cool Bar",
+    "area": "Malleshwaram",
+    "city": "Bengaluru",
+    "cuisines": [
+      "Beverages",
+      "Juices",
+      "Desserts"
+    ],
+    "rating": 4.4,
+    "rating_count": 3210,
+    "delivery_time_min": 16,
+    "cost_for_two": 120,
+    "veg_only": true,
+    "tags": [
+      "budget",
+      "evening"
+    ],
+    "image": "sagar-cool-bar"
+  },
+  {
+    "id": "cake-walk",
+    "name": "Cake Walk",
+    "area": "Whitefield",
+    "city": "Bengaluru",
+    "cuisines": [
+      "Desserts",
+      "Bakery"
+    ],
+    "rating": 4.5,
+    "rating_count": 5100,
+    "delivery_time_min": 35,
+    "cost_for_two": 350,
+    "veg_only": true,
+    "tags": [
+      "celebration"
+    ],
+    "image": "cake-walk"
+  },
+  {
+    "id": "annapurna-mess",
+    "name": "Annapurna Mess",
+    "area": "Rajajinagar",
+    "city": "Bengaluru",
+    "cuisines": [
+      "South Indian",
+      "Meals",
+      "Home Style"
+    ],
+    "rating": 4.2,
+    "rating_count": 6650,
+    "delivery_time_min": 27,
+    "cost_for_two": 160,
+    "veg_only": true,
+    "tags": [
+      "budget",
+      "meals"
+    ],
+    "image": "annapurna-mess"
+  },
+  {
+    "id": "coastal-curry-house",
+    "name": "Coastal Curry House",
+    "area": "Whitefield",
+    "city": "Bengaluru",
+    "cuisines": [
+      "Coastal",
+      "Seafood",
+      "South Indian"
+    ],
+    "rating": 4.3,
+    "rating_count": 2440,
+    "delivery_time_min": 38,
+    "cost_for_two": 600,
+    "veg_only": false,
+    "tags": [
+      "seafood",
+      "family"
+    ],
+    "image": "coastal-curry-house"
+  }
+]

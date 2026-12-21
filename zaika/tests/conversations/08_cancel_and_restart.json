@@ -1,0 +1,85 @@
+{
+  "name": "08_cancel_and_restart",
+  "description": "Cancel a pending cart by voice, then order a different dish.",
+  "language": "en",
+  "turns": [
+    {
+      "text": "idli",
+      "expect": {
+        "intent": "search_food",
+        "stage": "options"
+      }
+    },
+    {
+      "text": "first",
+      "expect": {
+        "intent": "select_option",
+        "stage": "quantity"
+      }
+    },
+    {
+      "text": "2",
+      "expect": {
+        "intent": "set_quantity",
+        "stage": "payment",
+        "cart_empty": false
+      }
+    },
+    {
+      "text": "cancel",
+      "expect": {
+        "intent": "cancel",
+        "stage": "idle",
+        "cart_empty": true,
+        "order": false
+      }
+    },
+    {
+      "text": "masala dosa",
+      "expect": {
+        "intent": "search_food",
+        "stage": "options",
+        "cart_empty": true,
+        "reply_contains": [
+          "Masala Dosa"
+        ]
+      }
+    },
+    {
+      "text": "first",
+      "expect": {
+        "intent": "select_option",
+        "stage": "quantity"
+      }
+    },
+    {
+      "text": "1",
+      "expect": {
+        "intent": "set_quantity",
+        "stage": "payment"
+      }
+    },
+    {
+      "text": "cod",
+      "expect": {
+        "intent": "choose_payment",
+        "stage": "address"
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_address",
+        "stage": "confirm"
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_order",
+        "stage": "placed",
+        "order": true
+      }
+    }
+  ]
+}

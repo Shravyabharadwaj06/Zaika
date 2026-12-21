@@ -1,0 +1,90 @@
+{
+  "name": "01_happy_path_english",
+  "description": "Order idli with cash on delivery, then track the order.",
+  "language": "en",
+  "turns": [
+    {
+      "text": "show me idli",
+      "expect": {
+        "intent": "search_food",
+        "stage": "options",
+        "ask": "select_option",
+        "cart_empty": true,
+        "events_include": [
+          "options"
+        ]
+      }
+    },
+    {
+      "text": "first one",
+      "expect": {
+        "intent": "select_option",
+        "stage": "quantity",
+        "ask": "quantity",
+        "cart_empty": true
+      }
+    },
+    {
+      "text": "2",
+      "expect": {
+        "intent": "set_quantity",
+        "stage": "payment",
+        "ask": "payment",
+        "cart_empty": false,
+        "events_include": [
+          "cart"
+        ]
+      }
+    },
+    {
+      "text": "cash on delivery",
+      "expect": {
+        "intent": "choose_payment",
+        "stage": "address",
+        "ask": "confirm_address",
+        "events_include": [
+          "payment",
+          "address"
+        ]
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_address",
+        "stage": "confirm",
+        "ask": "confirm_order",
+        "reply_contains": [
+          "Total",
+          "Say yes"
+        ],
+        "events_include": [
+          "highlight"
+        ]
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_order",
+        "stage": "placed",
+        "order": true,
+        "events_include": [
+          "order_placed",
+          "navigate"
+        ]
+      }
+    },
+    {
+      "text": "where is my order",
+      "expect": {
+        "intent": "track_order",
+        "stage": "tracking",
+        "order": true,
+        "events_include": [
+          "tracking"
+        ]
+      }
+    }
+  ]
+}

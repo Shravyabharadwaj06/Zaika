@@ -1,0 +1,68 @@
+{
+  "name": "09_repeat_last_order",
+  "description": "Repeat the previous order; it still needs a fresh yes.",
+  "language": "en",
+  "turns": [
+    {
+      "text": "idli",
+      "expect": {
+        "intent": "search_food",
+        "stage": "options"
+      }
+    },
+    {
+      "text": "first",
+      "expect": {
+        "intent": "select_option",
+        "stage": "quantity"
+      }
+    },
+    {
+      "text": "1",
+      "expect": {
+        "intent": "set_quantity",
+        "stage": "payment"
+      }
+    },
+    {
+      "text": "cod",
+      "expect": {
+        "intent": "choose_payment",
+        "stage": "address"
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_address",
+        "stage": "confirm"
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_order",
+        "stage": "placed",
+        "order": true
+      }
+    },
+    {
+      "text": "repeat last order",
+      "expect": {
+        "intent": "repeat_last_order",
+        "stage": "confirm",
+        "ask": "confirm_order",
+        "order": false,
+        "cart_empty": false
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_order",
+        "stage": "placed",
+        "order": true
+      }
+    }
+  ]
+}

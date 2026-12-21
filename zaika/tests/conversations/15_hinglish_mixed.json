@@ -1,0 +1,61 @@
+{
+  "name": "15_hinglish_mixed",
+  "description": "Code-mixed Hindi-English utterance with a quantity and budget.",
+  "language": "en",
+  "turns": [
+    {
+      "text": "mujhe ek idli chahiye under 100",
+      "expect": {
+        "intent": "search_food",
+        "stage": "options",
+        "language": "hi",
+        "ask": "select_option"
+      }
+    },
+    {
+      "text": "first",
+      "expect": {
+        "intent": "select_option",
+        "stage": "quantity",
+        "language": "hi",
+        "ask": "quantity"
+      }
+    },
+    {
+      "text": "1",
+      "expect": {
+        "intent": "set_quantity",
+        "stage": "payment",
+        "language": "hi",
+        "ask": "payment"
+      }
+    },
+    {
+      "text": "cod",
+      "expect": {
+        "intent": "choose_payment",
+        "stage": "address",
+        "language": "hi",
+        "ask": "confirm_address"
+      }
+    },
+    {
+      "text": "haan",
+      "expect": {
+        "intent": "confirm_address",
+        "stage": "confirm",
+        "language": "hi",
+        "ask": "confirm_order"
+      }
+    },
+    {
+      "text": "haan",
+      "expect": {
+        "intent": "confirm_order",
+        "stage": "placed",
+        "language": "hi",
+        "order": true
+      }
+    }
+  ]
+}
