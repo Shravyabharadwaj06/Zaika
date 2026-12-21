@@ -64,7 +64,7 @@ See [`docs/architecture.md`](docs/architecture.md) for diagrams, state machine a
 
 | Folder | Owner | What it contains |
 |---|---|---|
-| `frontend/` | Person A | React + Vite + Tailwind app, voice panel, REST/WS clients |
+| `frontend/` | Person A | React + Vite + Tailwind app, voice panel, REST/WS clients; Swiggy-style home with local CC food photos (`frontend/public/food/CREDITS.md`) |
 | `backend/` | Person A | FastAPI app: session, voice turn, catalogue, cart, orders, WS, dialogue manager, providers, pricing |
 | `ml/` | Person B | Gemini-backed NLU serving (`/predict`, `/health`), evaluation — not modified by Person A |
 | `data/mock/` | Person A | Deterministic seed data: 15 restaurants, 112 menu items, demo user + addresses, fee rules |

@@ -9,7 +9,7 @@
   }
 
   body {
-    @apply bg-slate-50 font-sans text-slate-900 antialiased;
+    @apply bg-white font-sans text-ink antialiased;
   }
 
   :focus-visible {
