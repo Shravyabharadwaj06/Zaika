@@ -1,17 +1,59 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { RestaurantCard } from "../components/RestaurantCard";
+import { ChevronIcon, MicIcon, SearchIcon } from "../components/Icons";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { Category, Restaurant } from "../types";
-import { SearchIcon } from "../components/Icons";
 
-const VOICE_EXAMPLES = [
-  "idli under 100",
-  "show me biryani",
-  "masala dosa",
-  "veg thali",
+const VOICE_EXAMPLES = ["idli under 100", "show me biryani", "masala dosa", "veg thali"];
+
+const CATEGORY_EMOJI: [RegExp, string][] = [
+  [/biryani/i, "🍛"],
+  [/pizza|italian/i, "🍕"],
+  [/burger/i, "🍔"],
+  [/chinese|asian/i, "🍜"],
+  [/north indian|punjabi|mughlai/i, "🍲"],
+  [/south indian|udupi/i, "🥘"],
+  [/roll/i, "🌯"],
+  [/dessert|bakery/i, "🍰"],
+  [/beverage|juice/i, "🥤"],
+  [/breakfast|tiffin/i, "🥞"],
+  [/fast food|snack/i, "🍟"],
+  [/home style|meals|thali/i, "🍱"],
+  [/street food|chaat/i, "🌮"],
+  [/seafood|coastal/i, "🦐"],
 ];
+
+const CATEGORY_GRADIENTS = [
+  "from-orange-100 to-amber-200",
+  "from-rose-100 to-orange-200",
+  "from-emerald-100 to-lime-200",
+  "from-violet-100 to-fuchsia-200",
+  "from-sky-100 to-cyan-200",
+  "from-amber-100 to-yellow-200",
+  "from-red-100 to-rose-200",
+  "from-teal-100 to-emerald-200",
+];
+
+type SortKey = "relevance" | "rating" | "delivery" | "cost";
+type CostBand = "all" | "under300" | "300to600";
+
+const SORT_LABELS: Record<SortKey, string> = {
+  relevance: "Relevance",
+  rating: "Rating: High to Low",
+  delivery: "Delivery Time",
+  cost: "Cost: Low to High",
+};
+
+function categoryEmoji(name: string): string {
+  for (const [pattern, emoji] of CATEGORY_EMOJI) if (pattern.test(name)) return emoji;
+  return "🍽️";
+}
+
+function categoryGradient(index: number): string {
+  return CATEGORY_GRADIENTS[index % CATEGORY_GRADIENTS.length];
+}
 
 export function HomePage() {
   const [params, setParams] = useSearchParams();
@@ -24,6 +66,13 @@ export function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
+
+  const [sort, setSort] = useState<SortKey>("relevance");
+  const [fastDelivery, setFastDelivery] = useState(false);
+  const [topRated, setTopRated] = useState(false);
+  const [pureVeg, setPureVeg] = useState(false);
+  const [bestseller, setBestseller] = useState(false);
+  const [costBand, setCostBand] = useState<CostBand>("all");
 
   useEffect(() => {
     let cancelled = false;
@@ -58,6 +107,34 @@ export function HomePage() {
     };
   }, [query, cuisine]);
 
+  const visibleRestaurants = useMemo(() => {
+    let list = [...restaurants];
+    if (fastDelivery) list = list.filter((restaurant) => restaurant.delivery_time_min <= 25);
+    if (topRated) list = list.filter((restaurant) => restaurant.rating >= 4.0);
+    if (pureVeg) list = list.filter((restaurant) => restaurant.veg_only);
+    if (bestseller) list = list.filter((restaurant) => restaurant.tags.includes("bestseller"));
+    if (costBand === "under300") list = list.filter((restaurant) => restaurant.cost_for_two < 300);
+    if (costBand === "300to600") list = list.filter((restaurant) => restaurant.cost_for_two >= 300);
+
+    if (sort === "rating") list.sort((a, b) => b.rating - a.rating || b.rating_count - a.rating_count);
+    else if (sort === "delivery") list.sort((a, b) => a.delivery_time_min - b.delivery_time_min);
+    else if (sort === "cost") list.sort((a, b) => a.cost_for_two - b.cost_for_two);
+
+    return list;
+  }, [restaurants, fastDelivery, topRated, pureVeg, bestseller, costBand, sort]);
+
+  const activeFilterCount =
+    Number(fastDelivery) + Number(topRated) + Number(pureVeg) + Number(bestseller) + Number(costBand !== "all");
+
+  const clearFilters = () => {
+    setFastDelivery(false);
+    setTopRated(false);
+    setPureVeg(false);
+    setBestseller(false);
+    setCostBand("all");
+    setSort("relevance");
+  };
+
   const selectCuisine = (name: string) => {
     const next = new URLSearchParams(params);
     if (!name || name === cuisine) next.delete("cuisine");
@@ -83,209 +160,323 @@ export function HomePage() {
     window.setTimeout(() => setAdded((current) => (current === itemId ? null : current)), 1500);
   };
 
-  return (
-    <div className="mx-auto max-w-6xl px-4 pb-40 pt-5">
-      {/* voice banner */}
-      <section className="mb-5 overflow-hidden rounded-3xl bg-gradient-to-r from-swiggy via-orange-500 to-amber-400 p-5 text-white shadow-card sm:p-6">
-        <p className="text-xs font-bold uppercase tracking-widest text-white/80">Voice-first food ordering</p>
-        <h1 className="mt-1 text-2xl font-extrabold leading-tight sm:text-3xl">
-          Don&apos;t navigate. Just speak.
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm text-white/90 sm:text-base">
-          Tap the mic and talk in English, हिंदी or ಕನ್ನಡ. Zaika finds dishes for your budget, reads the full
-          bill aloud and places the order only after you say yes.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {VOICE_EXAMPLES.map((example) => (
-            <button
-              key={example}
-              type="button"
-              onClick={() => void sendTurn({ text: example })}
-              disabled={voiceState !== "idle"}
-              className="min-h-[40px] rounded-full bg-white/20 px-3.5 text-sm font-semibold text-white ring-1 ring-white/40 backdrop-blur transition hover:bg-white hover:text-swiggy-dark disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              aria-label={`Ask Zaika: ${example}`}
-            >
-              🎙 “{example}”
-            </button>
-          ))}
-        </div>
-      </section>
+  const filterChip = (
+    label: string,
+    active: boolean,
+    onClick: () => void,
+    key?: string,
+  ) => (
+    <button
+      key={key ?? label}
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-[14px] shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-swiggy ${
+        active
+          ? "border-slate-900 bg-slate-900 font-semibold text-white"
+          : "border-slate-300 bg-white font-medium text-slate-700 hover:border-slate-400"
+      }`}
+    >
+      {label}
+      {active && <span aria-hidden>✕</span>}
+    </button>
+  );
 
-      {/* assistant options */}
-      {options.length > 0 && (
-        <section
-          aria-label="Dishes suggested by the voice assistant"
-          className="mb-6 rounded-3xl border-2 border-swiggy/40 bg-swiggy-light/60 p-4"
-        >
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-slate-900">🎙 {optionsTitle}</h2>
-            <span className="text-xs font-medium text-slate-500">Prices include every charge at checkout</span>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {options.map((option, index) => (
-              <article
-                key={option.item.id}
-                className="flex flex-col gap-2 rounded-2xl border border-orange-100 bg-white p-3.5 shadow-card"
+  return (
+    <div className="bg-white">
+      {/* compact voice strip, Swiggy promo-bar style */}
+      <div className="border-b border-orange-100 bg-swiggy-light/70">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
+          <span className="flex items-center gap-1.5 text-sm font-extrabold text-swiggy-dark">
+            <MicIcon width={17} height={17} />
+            Order by voice
+          </span>
+          <span className="hidden text-sm text-slate-600 md:inline">Tap the mic and say</span>
+          <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
+            {VOICE_EXAMPLES.map((example) => (
+              <button
+                key={example}
+                type="button"
+                onClick={() => void sendTurn({ text: example })}
+                disabled={voiceState !== "idle"}
+                className="min-h-[32px] rounded-full border border-orange-200 bg-white px-2.5 text-[13px] font-semibold text-slate-700 transition hover:border-swiggy hover:text-swiggy disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-swiggy"
+                aria-label={`Ask Zaika: ${example}`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-swiggy">Option {index + 1}</p>
-                    <h3 className="text-[15px] font-bold leading-snug text-slate-900">{option.item.name}</h3>
-                    <Link
-                      to={`/restaurant/${option.restaurant.id}`}
-                      className="text-xs font-medium text-slate-500 underline-offset-2 hover:text-swiggy hover:underline"
-                    >
-                      {option.restaurant.name} · {option.restaurant.area}
-                    </Link>
-                  </div>
-                  <span
-                    className={`mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${
-                      option.item.veg ? "border-veg text-veg" : "border-nonveg text-nonveg"
-                    }`}
-                    title={option.item.veg ? "Vegetarian" : "Non-vegetarian"}
-                  >
-                    <span className="h-2.5 w-2.5 rounded-full bg-current" />
-                  </span>
-                </div>
-                <p className="line-clamp-2 text-xs text-slate-500">{option.item.description}</p>
-                <div className="mt-auto flex items-center justify-between gap-2">
-                  <span className="text-base font-extrabold text-slate-900">₹{Math.round(option.item.price)}</span>
-                  <button
-                    type="button"
-                    disabled={cartBusy}
-                    onClick={() => void handleAdd(option.item.id)}
-                    className="min-h-[44px] rounded-xl border-2 border-swiggy px-4 text-sm font-bold text-swiggy transition hover:bg-swiggy hover:text-white disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-swiggy"
-                  >
-                    {added === option.item.id ? "Added ✓" : "Add"}
-                  </button>
-                </div>
-              </article>
+                “{example}”
+              </button>
             ))}
           </div>
-        </section>
-      )}
+          <span className="ml-auto hidden text-xs font-medium text-slate-500 lg:inline">English · हिंदी · ಕನ್ನಡ</span>
+        </div>
+      </div>
 
-      {/* categories */}
-      <section aria-label="Cuisine categories" className="mb-5">
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-          <button
-            type="button"
-            onClick={() => selectCuisine("")}
-            aria-pressed={cuisine === ""}
-            className={`min-h-[48px] shrink-0 rounded-full px-4 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-swiggy ${
-              cuisine === ""
-                ? "bg-slate-900 text-white"
-                : "border border-slate-200 bg-white text-slate-700 hover:border-swiggy hover:text-swiggy"
-            }`}
+      <div className="mx-auto max-w-[1200px] px-4">
+        {/* assistant options */}
+        {options.length > 0 && (
+          <section
+            aria-label="Dishes suggested by the voice assistant"
+            className="mt-5 rounded-2xl border-2 border-swiggy/40 bg-swiggy-light/60 p-4"
           >
-            All
-          </button>
-          {categories.slice(0, 12).map((category) => (
-            <button
-              key={category.name}
-              type="button"
-              onClick={() => selectCuisine(category.name)}
-              aria-pressed={cuisine === category.name}
-              className={`min-h-[48px] shrink-0 rounded-full px-4 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-swiggy ${
-                cuisine === category.name
-                  ? "bg-swiggy text-white"
-                  : "border border-orange-200 bg-white text-slate-700 hover:border-swiggy hover:text-swiggy"
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-slate-900">🎙 {optionsTitle}</h2>
+              <span className="text-xs font-medium text-slate-500">Prices include every charge at checkout</span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {options.map((option, index) => (
+                <article
+                  key={option.item.id}
+                  className="flex flex-col gap-2 rounded-xl border border-orange-100 bg-white p-3.5 shadow-card"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-swiggy">Option {index + 1}</p>
+                      <h3 className="text-[15px] font-bold leading-snug text-slate-900">{option.item.name}</h3>
+                      <Link
+                        to={`/restaurant/${option.restaurant.id}`}
+                        className="text-xs font-medium text-slate-500 underline-offset-2 hover:text-swiggy hover:underline"
+                      >
+                        {option.restaurant.name} · {option.restaurant.area}
+                      </Link>
+                    </div>
+                    <span
+                      className={`mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${
+                        option.item.veg ? "border-veg text-veg" : "border-nonveg text-nonveg"
+                      }`}
+                      title={option.item.veg ? "Vegetarian" : "Non-vegetarian"}
+                    >
+                      <span className="h-2.5 w-2.5 rounded-full bg-current" />
+                    </span>
+                  </div>
+                  <p className="line-clamp-2 text-xs text-slate-500">{option.item.description}</p>
+                  <div className="mt-auto flex items-center justify-between gap-2">
+                    <span className="text-base font-extrabold text-slate-900">₹{Math.round(option.item.price)}</span>
+                    <button
+                      type="button"
+                      disabled={cartBusy}
+                      onClick={() => void handleAdd(option.item.id)}
+                      className="min-h-[44px] rounded-xl border-2 border-swiggy px-4 text-sm font-bold text-swiggy transition hover:bg-swiggy hover:text-white disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-swiggy"
+                    >
+                      {added === option.item.id ? "Added ✓" : "Add"}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* categories */}
+        <section aria-label="Cuisine categories" className="pt-6">
+          <h2 className="text-xl font-extrabold text-slate-900">What&apos;s on your mind?</h2>
+          <div className="no-scrollbar mt-4 flex gap-5 overflow-x-auto pb-2">
+            {categories.slice(0, 16).map((category, index) => (
+              <button
+                key={category.name}
+                type="button"
+                onClick={() => selectCuisine(category.name)}
+                aria-pressed={cuisine === category.name}
+                className="group flex w-[92px] shrink-0 flex-col items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-swiggy"
+              >
+                <span
+                  className={`flex h-[84px] w-[84px] items-center justify-center rounded-full bg-gradient-to-br ${categoryGradient(
+                    index,
+                  )} text-4xl shadow-sm ring-2 transition group-hover:scale-105 ${
+                    cuisine === category.name ? "ring-4 ring-swiggy" : "ring-transparent"
+                  }`}
+                  aria-hidden
+                >
+                  {categoryEmoji(category.name)}
+                </span>
+                <span
+                  className={`w-full truncate text-center text-sm font-semibold ${
+                    cuisine === category.name ? "text-swiggy" : "text-slate-700"
+                  }`}
+                >
+                  {category.name}
+                </span>
+              </button>
+            ))}
+          </div>
+          <hr className="mt-5 border-slate-200" />
+        </section>
+
+        {/* restaurant listing */}
+        <section aria-label="Restaurants" className="pt-5">
+          <h1 className="text-[22px] font-extrabold tracking-tight text-slate-900">
+            Restaurants with online food delivery in Bengaluru
+          </h1>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <label
+              className={`relative inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-full border px-3.5 text-[14px] shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-swiggy ${
+                sort !== "relevance"
+                  ? "border-slate-900 bg-slate-900 font-semibold text-white"
+                  : "border-slate-300 bg-white font-medium text-slate-700 hover:border-slate-400"
               }`}
             >
-              {category.name}
-            </button>
-          ))}
-        </div>
-      </section>
+              <span className="pointer-events-none inline-flex items-center gap-1">
+                {sort === "relevance" ? "Sort By" : SORT_LABELS[sort]}
+                <ChevronIcon width={14} height={14} strokeWidth={2.2} />
+              </span>
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as SortKey)}
+                aria-label="Sort restaurants"
+                className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
+              >
+                {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
+                  <option key={key} value={key}>
+                    {SORT_LABELS[key]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {filterChip("Fast Delivery", fastDelivery, () => setFastDelivery((value) => !value))}
+            {filterChip("Ratings 4.0+", topRated, () => setTopRated((value) => !value))}
+            {filterChip("Pure Veg", pureVeg, () => setPureVeg((value) => !value))}
+            {filterChip("Bestseller", bestseller, () => setBestseller((value) => !value))}
+            {filterChip("Less than ₹300", costBand === "under300", () =>
+              setCostBand((value) => (value === "under300" ? "all" : "under300")),
+            )}
+            {filterChip("₹300–₹600", costBand === "300to600", () =>
+              setCostBand((value) => (value === "300to600" ? "all" : "300to600")),
+            )}
+            {activeFilterCount > 0 &&
+              filterChip("Clear filters", false, clearFilters, "clear-filters")}
+          </div>
 
-      {/* active filters */}
-      {(query || cuisine) && (
-        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-slate-500">Showing</span>
+          {/* search / cuisine chips */}
+          {(query || cuisine || activeFilterCount > 0) && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-slate-500">Showing</span>
+              {query && (
+                <button
+                  type="button"
+                  onClick={clearSearch}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-slate-900 px-3 font-semibold text-white"
+                >
+                  “{query}” <span aria-hidden>✕</span>
+                  <span className="sr-only">Clear search</span>
+                </button>
+              )}
+              {cuisine && (
+                <button
+                  type="button"
+                  onClick={() => selectCuisine(cuisine)}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-swiggy px-3 font-semibold text-white"
+                >
+                  {cuisine} <span aria-hidden>✕</span>
+                  <span className="sr-only">Clear cuisine filter</span>
+                </button>
+              )}
+              <span className="text-slate-500">
+                · {visibleRestaurants.length} restaurant{visibleRestaurants.length === 1 ? "" : "s"}
+              </span>
+            </div>
+          )}
+
+          <div className="mt-5">
+            {loading && (
+              <div
+                className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                aria-busy="true"
+                aria-label="Loading restaurants"
+              >
+                {[0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
+                  <div key={item} className="animate-pulse">
+                    <div className="h-[168px] rounded-2xl bg-slate-200/80" />
+                    <div className="mt-3 h-4 w-2/3 rounded bg-slate-200/80" />
+                    <div className="mt-2 h-3 w-1/2 rounded bg-slate-200/70" />
+                    <div className="mt-2 h-3 w-3/4 rounded bg-slate-200/70" />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {!loading && error && (
+              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
+                <p className="font-semibold text-rose-700">{error}</p>
+                <p className="mt-1 text-sm text-rose-600">Make sure the backend is running on port 8000, then refresh.</p>
+              </div>
+            )}
+
+            {!loading && !error && visibleRestaurants.length === 0 && (
+              <div className="rounded-2xl border border-dashed border-orange-200 bg-white p-10 text-center">
+                <p className="text-4xl" aria-hidden>
+                  🔍
+                </p>
+                <p className="mt-2 font-bold text-slate-800">No restaurants matched that search</p>
+                <p className="mt-1 text-sm text-slate-500">
+                  Try a dish like “dosa”, remove a filter, or just ask the mic.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearFilters();
+                    setParams(new URLSearchParams());
+                  }}
+                  className="mt-4 min-h-[46px] rounded-full bg-swiggy px-5 font-bold text-white hover:bg-swiggy-dark focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-swiggy"
+                >
+                  Show all restaurants
+                </button>
+              </div>
+            )}
+
+            {!loading && !error && visibleRestaurants.length > 0 && (
+              <div
+                className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                data-highlighted={highlight?.target === "options" ? "true" : "false"}
+              >
+                {visibleRestaurants.map((restaurant) => (
+                  <RestaurantCard key={restaurant.id} restaurant={restaurant} />
+                ))}
+              </div>
+            )}
+          </div>
+
           {query && (
-            <button
-              type="button"
-              onClick={clearSearch}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-slate-900 px-3 font-semibold text-white"
-            >
-              “{query}” <span aria-hidden>✕</span>
-              <span className="sr-only">Clear search</span>
-            </button>
-          )}
-          {cuisine && (
-            <button
-              type="button"
-              onClick={() => selectCuisine(cuisine)}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-swiggy px-3 font-semibold text-white"
-            >
-              {cuisine} <span aria-hidden>✕</span>
-              <span className="sr-only">Clear cuisine filter</span>
-            </button>
-          )}
-          <span className="text-slate-500">
-            · {restaurants.length} restaurant{restaurants.length === 1 ? "" : "s"}
-          </span>
-        </div>
-      )}
-
-      {/* restaurant list */}
-      <section aria-label="Restaurants">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-slate-900">Restaurants near you</h2>
-          <span className="text-xs font-medium text-slate-500">Bengaluru</span>
-        </div>
-
-        {loading && (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading restaurants">
-            {[0, 1, 2, 3, 4, 5].map((item) => (
-              <div key={item} className="h-64 animate-pulse rounded-3xl bg-slate-200/70" />
-            ))}
-          </div>
-        )}
-
-        {!loading && error && (
-          <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 text-center">
-            <p className="font-semibold text-rose-700">{error}</p>
-            <p className="mt-1 text-sm text-rose-600">Make sure the backend is running on port 8000, then refresh.</p>
-          </div>
-        )}
-
-        {!loading && !error && restaurants.length === 0 && (
-          <div className="rounded-3xl border border-dashed border-orange-200 bg-white p-10 text-center">
-            <p className="text-4xl" aria-hidden>
-              🔍
+            <p className="mt-8 flex items-center justify-center gap-2 text-sm text-slate-500">
+              <SearchIcon width={16} height={16} /> Searching restaurants and menus for “{query}”
             </p>
-            <p className="mt-2 font-bold text-slate-800">No restaurants matched that search</p>
-            <p className="mt-1 text-sm text-slate-500">
-              Try a dish like “dosa” or clear the filters. Or just ask the mic.
+          )}
+        </section>
+      </div>
+
+      {/* footer */}
+      <footer className="mt-14 border-t border-slate-200 bg-slate-50">
+        <div className="mx-auto grid max-w-[1200px] gap-6 px-4 py-9 sm:grid-cols-[1.4fr_1fr]">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-swiggy text-white" aria-hidden>
+                <MicIcon width={20} height={20} />
+              </span>
+              <span className="text-xl font-extrabold tracking-tight text-swiggy">Zaika</span>
+            </div>
+            <p className="mt-2 max-w-sm text-sm text-slate-600">
+              Voice-first food ordering — search, budget, bill and checkout by speaking in English, हिंदी or ಕನ್ನಡ.
             </p>
-            <button
-              type="button"
-              onClick={() => setParams(new URLSearchParams())}
-              className="mt-4 min-h-[48px] rounded-full bg-swiggy px-5 font-bold text-white hover:bg-swiggy-dark focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-swiggy"
-            >
-              Show all restaurants
-            </button>
+            <p className="mt-3 text-xs text-slate-400">
+              Demo catalogue with mock restaurants and payments; no real orders are placed outside the app.
+            </p>
           </div>
-        )}
-
-        {!loading && !error && restaurants.length > 0 && (
-          <div
-            className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-            data-highlighted={highlight?.target === "options" ? "true" : "false"}
-          >
-            {restaurants.map((restaurant) => (
-              <RestaurantCard key={restaurant.id} restaurant={restaurant} />
-            ))}
+          <div>
+            <p className="text-sm font-bold text-slate-800">Popular cuisines</p>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm text-slate-600">
+              {categories.slice(0, 8).map((category) => (
+                <button
+                  key={category.name}
+                  type="button"
+                  onClick={() => selectCuisine(category.name)}
+                  className="hover:text-swiggy hover:underline"
+                >
+                  {category.name}
+                </button>
+              ))}
+            </div>
+            <p className="mt-4 text-xs text-slate-400">© 2026 Zaika · Bengaluru</p>
           </div>
-        )}
-      </section>
-
-      {query && (
-        <p className="mt-6 flex items-center justify-center gap-2 text-sm text-slate-500">
-          <SearchIcon width={16} height={16} /> Searching restaurants and menus for “{query}”
-        </p>
-      )}
+        </div>
+      </footer>
     </div>
   );
 }
