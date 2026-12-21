@@ -1,0 +1,45 @@
+# Render Blueprint: backend API + Person B's NLU model service.
+# Frontend is deployed separately on Vercel (see README "Deploy").
+# Create via Render Dashboard -> New -> Blueprint -> select this repository.
+services:
+  - type: web
+    name: zaika-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      # Comma-separated frontend origins, e.g. https://zaika.vercel.app
+      - key: CORS_ORIGINS
+        sync: false
+      # Public URL of the zaika-model service, e.g. https://zaika-model.onrender.com
+      - key: NLU_URL
+        sync: false
+      - key: NLU_FORCE_STUB
+        value: "false"
+      - key: FOOD_PROVIDER
+        value: "mock"
+      - key: DATABASE_URL
+        value: "sqlite:///./zaika.db"
+      - key: TRACKING_STAGE_SECONDS
+        value: "30"
+
+  - type: web
+    name: zaika-model
+    runtime: python
+    plan: free
+    rootDir: ml
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn serving.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false

@@ -7,19 +7,33 @@ venv/
 .env.*
 !.env.example
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+*.egg-info/
 
 # Node
 node_modules/
 dist/
+.vite/
 *.tsbuildinfo
+.vercel/
 
 # Local databases, audio dumps, logs
 *.db
+*.db-journal
+*.db-shm
+*.db-wal
 *.sqlite
 *.sqlite3
 *.log
 
 # OS / editors
 .DS_Store
+Thumbs.db
 .idea/
 .vscode/
+*.swp

@@ -12,6 +12,8 @@ npm run preview    # serve the production build on :4173
 npm run typecheck  # tsc --noEmit
 ```
 
+Production (Vercel): set the project Root Directory to `frontend` and `VITE_API_BASE` to the backend origin. `vercel.json` rewrites SPA routes (`/restaurant/:id`, `/cart`, `/checkout`, `/tracking/:orderId`) to `index.html` so deep links and refreshes work. A static build can be served from any host with the same fallback rule.
+
 Dev proxy: `VITE_DEV_BACKEND` (default `http://127.0.0.1:8000`) is read by `vite.config.ts` and forwards `/api` and `/ws` (WebSocket upgrade included).
 
 ## Environment

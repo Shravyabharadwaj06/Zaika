@@ -144,12 +144,27 @@ The backend tests set their own temporary SQLite DB, `NLU_FORCE_STUB=1`, and no 
 cd ml && ../backend/.venv/bin/python -m pytest -q
 ```
 
-## 7. Deployment notes (manual)
+## 7. Deployment
 
-- **Frontend:** static host (e.g. Vercel) — build with `VITE_API_BASE=https://<backend-host>` (and optionally `VITE_WS_URL=wss://<backend-host>/ws`). `vercel.app` origins are allowed by the backend CORS regex.
-- **Backend:** a Python host (Render/Fly/Railway). Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT` from `backend/`; set `DATABASE_URL` to a persistent path, `NLU_URL` to the deployed model service, and `CORS_ORIGINS` to your frontend origin.
-- **Model service:** deploy `ml/` with `uvicorn serving.main:app --host 0.0.0.0 --port $PORT` and set `GEMINI_API_KEY` / `GEMINI_MODEL`.
-- **Sessions are in memory** — run a single backend worker (or add sticky sessions) for the demo.
+The repository ships deploy-ready configuration; the accounts themselves are connected by whoever owns them.
+
+| Piece | Host | Config file | Settings |
+|---|---|---|---|
+| `backend/` | Render Web Service | `render.yaml` (`zaika-backend`) | root dir `backend`, build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/api/health`. Set `CORS_ORIGINS` to your frontend origin and `NLU_URL` to the model service public URL (e.g. `https://zaika-model.onrender.com`). Optional: `SARVAM_API_KEY` / `BHASHINI_API_KEY`, `DATABASE_URL` (SQLite is ephemeral on free Render instances). |
+| `ml/` | Render Web Service | `render.yaml` (`zaika-model`) | root dir `ml`, build `pip install -r requirements.txt`, start `uvicorn serving.main:app --host 0.0.0.0 --port $PORT`, health check `/health`. Set `GEMINI_API_KEY` and `GEMINI_MODEL`. |
+| `frontend/` | Vercel | `frontend/vercel.json` | Root directory `frontend`; build `npm run build`, output `dist`. Set `VITE_API_BASE=https://<zaika-backend>.onrender.com` (the WS URL is derived, or set `VITE_WS_URL=wss://<zaika-backend>.onrender.com/ws`). `vercel.json` rewrites SPA routes such as `/cart` and `/tracking/ZK-…` to `index.html`. |
+
+Steps:
+
+1. **Render → New → Blueprint**, select this repository, apply `render.yaml`, fill the `sync: false` variables (`CORS_ORIGINS`, `NLU_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`).
+2. Copy the `zaika-model` public URL into `NLU_URL` on `zaika-backend` and redeploy if needed. Check `https://<backend>/api/health` → `nlu.reachable: true` and `food_provider.provider: "mock"`.
+3. **Vercel → Add New Project**, import this repository, set Root Directory to `frontend`, add `VITE_API_BASE`, deploy.
+4. Set `CORS_ORIGINS` on `zaika-backend` to the Vercel production URL (Vercel preview `*.vercel.app` origins are always allowed by the backend) and redeploy.
+5. Open the Vercel URL on a phone: the voice panel is fixed to the bottom of every page and typed input works there too.
+
+Other hosts work identically: any Python host can run the two `uvicorn` commands, and any static host can serve `frontend/dist` built with `VITE_API_BASE` (configure an SPA fallback to `index.html` if the host doesn't read `vercel.json`).
+
+**Sessions are in memory** — run a single backend worker (or add sticky sessions) for the demo.
 
 ## 8. Troubleshooting
 
