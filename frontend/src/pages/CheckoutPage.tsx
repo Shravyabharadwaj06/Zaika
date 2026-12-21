@@ -85,7 +85,7 @@ export function CheckoutPage() {
                       value={address.id}
                       checked={selected}
                       onChange={() => setAddressId(address.id)}
-                      className="mt-1 h-5 w-5 accent-[#FC8019]"
+                      className="mt-1 h-5 w-5 accent-[#ff5200]"
                     />
                     <span className="text-sm">
                       <span className="font-bold text-slate-900">
@@ -135,7 +135,7 @@ export function CheckoutPage() {
                       value={option.value}
                       checked={selected}
                       onChange={() => setPayment(option.value)}
-                      className="h-5 w-5 accent-[#FC8019]"
+                      className="h-5 w-5 accent-[#ff5200]"
                     />
                     <span className="text-2xl" aria-hidden>
                       {option.emoji}
