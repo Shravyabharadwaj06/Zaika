@@ -29,26 +29,36 @@ Backend usage (`backend/app/nlu/client.py`): posts to `{NLU_URL}/predict` with `
 |---|---|---|
 | GET | `/` | Service name, links to `/docs` and `/api/health` |
 | GET | `/api/health` | Status of food provider, NLU reachability, ASR/TTS mode, fallback policy |
-| POST | `/api/session` | Start a voice session: greeting, user, addresses, empty cart |
-| GET | `/api/session/{session_id}` | Look up a session (cart, stage, addresses, last order) |
+| POST | `/api/session` | Start a voice session: greeting, user, addresses, location, empty cart |
+| GET | `/api/session/{session_id}` | Look up a session (cart, stage, addresses, location, last order) |
+| PATCH | `/api/session/{session_id}/location` | Switch location by `address_id` or browse `{city, area}` |
 | POST | `/api/voice/turn` | One text or audio turn through ASR → NLU → dialogue → TTS |
-| GET | `/api/restaurants` | List / filter restaurants |
-| GET | `/api/categories` | Cuisine categories with counts |
+| GET | `/api/locations` | Serviceable cities, areas, pincodes and restaurant counts |
+| GET | `/api/restaurants` | List / filter restaurants (city-aware) |
+| GET | `/api/categories` | Cuisine categories with counts (city-aware) |
 | GET | `/api/restaurants/{restaurant_id}` | Restaurant details including full menu |
 | GET | `/api/restaurants/{restaurant_id}/menu` | Menu items only |
-| GET | `/api/search/items` | Search dishes by budget, diet, cuisine, restaurant |
-| GET | `/api/cart/{session_id}` | Current cart + live bill |
+| GET | `/api/search/items` | Search dishes by budget, diet, cuisine, restaurant, city |
+| GET | `/api/users/{user_id}` | Profile and saved addresses |
+| PATCH | `/api/users/{user_id}` | Update name, phone or preferred language |
+| POST | `/api/users/{user_id}/addresses` | Add a saved address |
+| PATCH | `/api/users/{user_id}/addresses/{address_id}` | Edit an address or set default |
+| DELETE | `/api/users/{user_id}/addresses/{address_id}` | Delete a saved address (keeps at least one) |
+| GET | `/api/offers?city=&restaurant_id=&session_id=` | Live offers with eligibility and cart-eligibility |
+| GET | `/api/cart/{session_id}` | Current cart + applied offer + live bill |
 | POST | `/api/cart/{session_id}/items` | Add item (`{item_id, quantity?}`) |
 | PATCH | `/api/cart/{session_id}/items/{item_id}` | Set quantity (`{quantity}`; `0` removes) |
 | DELETE | `/api/cart/{session_id}/items/{item_id}` | Remove item |
 | POST | `/api/cart/{session_id}/clear` | Empty cart |
+| POST | `/api/cart/{session_id}/offer` | Apply an offer code to the cart |
+| DELETE | `/api/cart/{session_id}/offer` | Remove the applied offer |
 | POST | `/api/orders` | Place order from the session cart (touch checkout) |
 | GET | `/api/orders?session_id=…` | Orders placed in a session |
 | GET | `/api/orders/{order_id}` | Order details |
 | GET | `/api/orders/{order_id}/track` | Order + live tracking timeline |
 | WS | `/ws` | Live voice channel (turns, events, language switching) |
 
-Errors: `404` unknown session/item/restaurant/order (`{"detail": "..."}`); `400` empty cart, missing/unknown payment mode, no saved address, provider rejection; `422` FastAPI request validation.
+Errors: `404` unknown session/item/restaurant/order/address (`{"detail": "..."}`); `400` empty cart, missing/unknown payment mode, no saved address, address in another city, ineligible/invalid offer, provider rejection; `422` FastAPI request validation (including 6-digit pincode).
 
 ---
 
@@ -59,7 +69,7 @@ Errors: `404` unknown session/item/restaurant/order (`{"detail": "..."}`); `400`
 ```json
 {
   "status": "ok",
-  "food_provider": {"provider": "mock", "ok": true, "restaurants": 15, "menu_items": 112},
+  "food_provider": {"provider": "mock", "ok": true, "restaurants": 24, "menu_items": 181},
   "nlu": {
     "url": "http://localhost:8001",
     "reachable": false,
@@ -98,13 +108,16 @@ Both fields optional (`language` defaults to `DEFAULT_LANGUAGE`, `user_id` to `D
   "addresses": [{"id": "addr-home", "label": "Home", "line1": "Flat 302", "is_default": true, "...": "..."}],
   "cart": {"session_id": "sess-…", "lines": [], "bill": {"total": 0, "...": "..."}, "item_count": 0, "restaurant_id": null, "restaurant_name": null},
   "greeting": "Hi Divya! What would you like to order today?",
+  "location": {"city": "Bengaluru", "area": "Indiranagar", "pincode": "560038", "address_id": "addr-home", "label": "Home", "serviceable": true},
   "ask": null,
   "audio_base64": null,
   "audio_mime": null
 }
 ```
 
-`GET /api/session/{session_id}` → `{"found": true, "session_id", "language", "stage", "last_order_id", "cart", "addresses"}` or `{"found": false}`.
+`GET /api/session/{session_id}` → `{"found": true, "session_id", "language", "stage", "last_order_id", "cart", "addresses", "location"}` or `{"found": false}`.
+
+`PATCH /api/session/{session_id}/location` — body `{"address_id": "addr-home"}` or `{"city": "Mysuru", "area": "Vijayanagar"}`. Returns `{"session_id", "location", "addresses", "cart", "restaurant_count"}`; unknown city/area → `400`.
 
 ### Voice turn
 
@@ -197,22 +210,41 @@ curl -s -X POST http://127.0.0.1:8000/api/voice/turn \
 }
 ```
 
+### Locations, profile and addresses
+
+- `GET /api/locations` → `{"cities": [{"name": "Bengaluru", "areas": [{"name": "Indiranagar", "pincode": "560038"}, …], "restaurant_count": 15}, {"name": "Mysuru", …}, {"name": "Mangaluru", …}, {"name": "Hubballi-Dharwad", …}]}`.
+- `GET /api/users/{user_id}` → `User` (`id, name, phone, preferred_language, addresses`). The seed `users.json` is overlaid with persisted profiles from SQLite.
+- `PATCH /api/users/{user_id}` — body `{"name"?, "phone"?, "preferred_language"?}`; validates name (2–60 chars), phone (10–15 digits, normalised to `+91…` for Indian numbers) and language. Returns the updated `User`; new sessions use the updated greeting/profile.
+- `POST /api/users/{user_id}/addresses` — body `{label, line1, line2?, area, city, pincode, is_default?}`; city must be serviceable and locality must match `locations.json`, pincode must be 6 digits. Returns updated `User` with the new `addr-…` address.
+- `PATCH /api/users/{user_id}/addresses/{address_id}` — partial edit; `is_default: true` clears default from all others.
+- `DELETE /api/users/{user_id}/addresses/{address_id}` — returns updated `User`; deleting the default (or the current session address) promotes the first remaining address; the last address cannot be deleted (`400`).
+
 ### Catalogue
 
-- `GET /api/restaurants?q=&cuisine=&veg=&max_cost=&limit=20` → `Restaurant[]` (`id, name, area, city, cuisines, rating, rating_count, delivery_time_min, cost_for_two, veg_only, tags, image`)
-- `GET /api/categories` → `{"categories": [{"name": "South Indian", "count": 4}, …]}`
+- `GET /api/restaurants?city=&q=&cuisine=&veg=&max_cost=&limit=50` → `Restaurant[]` (`id, name, area, city, cuisines, rating, rating_count, delivery_time_min, cost_for_two, veg_only, tags, image`). `city` filters to that serviceable city (Bengaluru 15, Mysuru/Mangaluru/Hubballi-Dharwad 3 each); default limit 50.
+- `GET /api/categories?city=` → `{"categories": [{"name": "South Indian", "count": 4}, …]}`
 - `GET /api/restaurants/{id}` → `RestaurantWithMenu` (restaurant fields + `menu: MenuItem[]`)
 - `GET /api/restaurants/{id}/menu` → `MenuItem[]` (`id, restaurant_id, name, description, price, category, veg, spicy, tags, in_stock`)
-- `GET /api/search/items?q=&budget=&diet=veg|non-veg&cuisine=&restaurant_id=&limit=8` → `SearchOption[]`, filtered by **item price ≤ budget**
+- `GET /api/search/items?q=&budget=&diet=veg|non-veg&cuisine=&restaurant_id=&city=&limit=8` → `SearchOption[]`, filtered by **item price ≤ budget** and city when supplied
+
+### Offers
+
+`GET /api/offers?city=&restaurant_id=&session_id=` → `{"offers": [Offer, …]}`. Each `Offer` includes `code, title, description, discount_type (flat|percent), value, max_discount, min_order, cities, cuisines, restaurant_ids, terms, eligible_restaurant_ids` and, when `session_id` is supplied, `cart_eligible` plus a human-readable `reason` if the current cart does not qualify.
+
+`POST /api/cart/{session_id}/offer` — body `{"code": "WELCOME50"}`. Validates the offer against the current cart and restaurant (`400` with a reason when ineligible), sets the single active offer and returns the updated `Cart` with `offer` and discounted `bill`. `DELETE /api/cart/{session_id}/offer` removes it. If the cart later drops below `min_order` or switches restaurant, the offer is cleared automatically.
+
+Offers: `WELCOME50` (₹50 off, min ₹199), `FEAST15` (15% up to ₹120, min ₹599), `BIRYANI20` (20% up to ₹100 on Biryani kitchens, min ₹299), `TIFFIN30` (₹30 off on South Indian/Tiffin kitchens, min ₹149), `MYSURU40` (₹40 off Mysuru kitchens, min ₹249), `COASTAL15` (15% up to ₹90 on Coastal kitchens, min ₹299).
 
 ### Cart
 
-All cart endpoints return the full `Cart` (`session_id, lines: CartLine[], bill, item_count, restaurant_id, restaurant_name`). `CartLine = {item_id, name, restaurant_id, restaurant_name, price, quantity, veg}`. The cart is per session; voice and touch share it.
+All cart endpoints return the full `Cart` (`session_id, lines: CartLine[], offer: Offer|null, bill, item_count, restaurant_id, restaurant_name`). `CartLine = {item_id, name, restaurant_id, restaurant_name, price, quantity, veg}`. `Bill` now includes `discount`, `offer_code`, `offer_title` and an optional `discount` line (`amount` negative) in `lines`; GST is computed on the discounted subtotal. The cart is per session; voice and touch share it.
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/cart/$SID/items -H 'Content-Type: application/json' -d '{"item_id":"idli-express-01","quantity":1}'
 curl -X PATCH http://127.0.0.1:8000/api/cart/$SID/items/idli-express-01 -H 'Content-Type: application/json' -d '{"quantity":2}'
 curl -X DELETE http://127.0.0.1:8000/api/cart/$SID/items/idli-express-01
+curl -X POST http://127.0.0.1:8000/api/cart/$SID/offer -H 'Content-Type: application/json' -d '{"code":"WELCOME50"}'
+curl -X DELETE http://127.0.0.1:8000/api/cart/$SID/offer
 curl -X POST http://127.0.0.1:8000/api/cart/$SID/clear
 ```
 
@@ -226,7 +258,7 @@ Adding an item from a different restaurant replaces the cart (single-restaurant 
 |---|---|---|
 | `session_id` | string | Required |
 | `payment_mode` | `"upi" \| "cod"` \| null | Falls back to the session's chosen payment; if neither exists → `400 "Choose UPI or cash on delivery before placing the order"` |
-| `address_id` | string \| null | Falls back to session address then default saved address |
+| `address_id` | string \| null | Must be a saved address in the session's selected city; falls back to the session address, then the default/first address in that city. No address in that city → `400 "Add a delivery address in {city} before placing this order."` |
 
 Returns `Order`:
 
@@ -247,6 +279,8 @@ Returns `Order`:
   "tracking": [{"code": "confirmed", "label": "Order confirmed", "at": "2026-12-21T05:30:00+00:00"}]
 }
 ```
+
+The order snapshots the cart's active offer and discounted `bill` (including `discount`, `offer_code`, `offer_title` and the negative discount line); placing an order clears the session cart and active offer.
 
 - `GET /api/orders?session_id=…` → `Order[]` for that session (empty list if `session_id` omitted).
 - `GET /api/orders/{order_id}` and `GET /api/orders/{order_id}/track` → `Order` with the latest `status` and `tracking` entries. Stages advance every `TRACKING_STAGE_SECONDS`: `confirmed → preparing → out_for_delivery → delivered`.

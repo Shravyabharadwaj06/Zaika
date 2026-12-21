@@ -5,6 +5,8 @@ import { VoicePanel } from "./components/VoicePanel";
 import { CartPage } from "./pages/CartPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
 import { HomePage } from "./pages/HomePage";
+import { OffersPage } from "./pages/OffersPage";
+import { ProfilePage } from "./pages/ProfilePage";
 import { RestaurantPage } from "./pages/RestaurantPage";
 import { TrackingPage } from "./pages/TrackingPage";
 import { useApp } from "./state/AppContext";
@@ -59,6 +61,8 @@ export default function App() {
             <Route path="/restaurant/:id" element={<RestaurantPage />} />
             <Route path="/cart" element={<CartPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/offers" element={<OffersPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
             <Route path="/tracking" element={<TrackingPage />} />
             <Route path="/tracking/:orderId" element={<TrackingPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -41,7 +41,7 @@ git push -u origin feature/<area>-<short-name>
 Checks before opening/pushing a PR (also run in CI by `.github/workflows/ci.yml` on every PR, push to `main`, and manual `workflow_dispatch` — the `smoke` job boots backend + frontend and replays an order via `scripts/smoke_http.py`):
 
 ```bash
-backend/.venv/bin/python -m pytest tests/backend -q      # 65 passed
+backend/.venv/bin/python -m pytest tests/backend -q      # 73 passed
 (cd frontend && npm run build)                           # tsc --noEmit + vite build
 git status --short                                       # no db/dist/node_modules/__pycache__ committed
 ```

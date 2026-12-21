@@ -24,6 +24,16 @@
         "city": "Bengaluru",
         "pincode": "560059",
         "is_default": false
+      },
+      {
+        "id": "addr-mysuru",
+        "label": "Family Home",
+        "line1": "Door 14, Gokulam Main Road",
+        "line2": "Near Gokulam Park",
+        "area": "Gokulam",
+        "city": "Mysuru",
+        "pincode": "570002",
+        "is_default": false
       }
     ]
   }

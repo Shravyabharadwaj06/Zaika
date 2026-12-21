@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { VoiceRecorder } from "../lib/recorder";
 import { useApp } from "../state/AppContext";
 import type { Language } from "../types";
@@ -30,6 +31,7 @@ export function VoicePanel() {
     bootError,
   } = useApp();
 
+  const routerLocation = useLocation();
   const [open, setOpen] = useState(true);
   const [text, setText] = useState("");
   const [recordingError, setRecordingError] = useState<string | null>(null);
@@ -37,6 +39,13 @@ export function VoicePanel() {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const busyRef = useRef(false);
+
+  // Keep the full voice panel on the home page; collapse it to the floating mic
+  // on cart, checkout, profile, offers and tracking so it never covers the
+  // primary action. The mic button reopens it on any page.
+  useEffect(() => {
+    if (routerLocation.pathname !== "/") setOpen(false);
+  }, [routerLocation.pathname]);
 
   const latestAssistant = useMemo(
     () => [...messages].reverse().find((message) => message.role === "assistant"),

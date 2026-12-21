@@ -66,6 +66,9 @@ export interface BillLine {
 export interface Bill {
   lines: BillLine[];
   subtotal: number;
+  discount: number;
+  offer_code?: string | null;
+  offer_title?: string | null;
   packaging: number;
   delivery: number;
   platform: number;
@@ -89,9 +92,49 @@ export interface Cart {
   session_id: string;
   lines: CartLine[];
   bill: Bill;
+  offer?: Offer | null;
   item_count: number;
   restaurant_id: string | null;
   restaurant_name: string | null;
+}
+
+export interface Offer {
+  code: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  discount_type: "flat" | "percent";
+  value: number;
+  min_order: number;
+  max_discount?: number | null;
+  cities: string[];
+  cuisines: string[];
+  restaurant_ids: string[];
+  terms: string;
+  badge: string;
+  accent: string;
+  eligible_restaurant_ids?: string[];
+  cart_eligible?: boolean | null;
+  reason?: string | null;
+}
+
+export interface LocationArea {
+  name: string;
+  pincode: string;
+}
+
+export interface LocationCity {
+  name: string;
+  areas: LocationArea[];
+  restaurant_count: number;
+}
+
+export interface LocationInfo {
+  address_id: string | null;
+  city: string;
+  area: string;
+  label: string;
+  address?: Address | null;
 }
 
 export interface OrderStatus {
@@ -148,6 +191,7 @@ export interface SessionStartResponse {
   language: Language;
   user: User;
   addresses: Address[];
+  location: LocationInfo;
   cart: Cart;
   greeting: string;
   ask: string | null;

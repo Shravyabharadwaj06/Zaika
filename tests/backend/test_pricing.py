@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from app.pricing import bill_to_speech, compute_bill
-from app.schemas import CartLine
+from app.schemas import CartLine, Offer
 
 
 def line(price: float, quantity: int = 1, item_id: str = "x-01") -> CartLine:
@@ -64,3 +64,30 @@ def test_spoken_bill_localised():
     bill = compute_bill([line(60)])
     assert "कुल 106 रुपये" in bill_to_speech(bill, "hi")
     assert "ಒಟ್ಟು 106 ರೂಪಾಯಿ" in bill_to_speech(bill, "kn")
+
+
+def test_offer_discount_is_applied_before_gst_and_spoken():
+    offer = Offer(
+        code="BIRYANI20", title="20% OFF", discount_type="percent", value=20,
+        min_order=299, max_discount=100,
+    )
+    bill = compute_bill([line(400)], offer)
+    assert bill.discount == 80
+    assert bill.offer_code == "BIRYANI20"
+    assert [entry.key for entry in bill.lines] == [
+        "subtotal", "discount", "packaging", "delivery", "platform", "gst",
+    ]
+    discount_line = next(entry for entry in bill.lines if entry.key == "discount")
+    assert discount_line.amount == -80
+    assert bill.gst == 16  # 5% of discounted taxable amount (400 - 80)
+    assert bill.total == 400 - 80 + 6 + 35 + 12 + 16
+    spoken = bill_to_speech(bill, "en")
+    assert "discount 80" in spoken and "BIRYANI20" in spoken
+
+
+def test_offer_below_minimum_gives_no_discount():
+    offer = Offer(code="MYSURU40", title="Flat 40", discount_type="flat", value=40, min_order=249, cities=["Mysuru"])
+    bill = compute_bill([line(100)], offer)
+    assert bill.discount == 0
+    assert bill.offer_code is None
+    assert "discount" not in [entry.key for entry in bill.lines]

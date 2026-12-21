@@ -127,9 +127,8 @@ export function HomePage() {
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
   const cuisine = params.get("cuisine") ?? "";
-  const offersOnly = params.get("offers") === "1";
 
-  const { user, options, addToCart, cartBusy, lastTurn, sendTurn, voiceState, highlight } = useApp();
+  const { user, location, options, addToCart, cartBusy, lastTurn, sendTurn, voiceState, highlight } = useApp();
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -149,13 +148,9 @@ export function HomePage() {
   const firstName = user?.name?.trim().split(/\s+/)[0] || "There";
 
   useEffect(() => {
-    if (offersOnly) setBestseller(true);
-  }, [offersOnly]);
-
-  useEffect(() => {
     let cancelled = false;
     api
-      .categories()
+      .categories(location.city)
       .then((result) => {
         if (!cancelled) setCategories(result.categories);
       })
@@ -163,14 +158,14 @@ export function HomePage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [location.city]);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
     api
-      .restaurants({ q: query || undefined, cuisine: cuisine || undefined })
+      .restaurants({ q: query || undefined, cuisine: cuisine || undefined, city: location.city })
       .then((result) => {
         if (!cancelled) setRestaurants(result);
       })
@@ -183,7 +178,7 @@ export function HomePage() {
     return () => {
       cancelled = true;
     };
-  }, [query, cuisine]);
+  }, [query, cuisine, location.city]);
 
   const topChains = useMemo(
     () => [...restaurants].sort((a, b) => b.rating_count - a.rating_count).slice(0, 6),
@@ -216,20 +211,10 @@ export function HomePage() {
     setBestseller(false);
     setCostBand("all");
     setSort("relevance");
-    if (offersOnly) {
-      const next = new URLSearchParams(params);
-      next.delete("offers");
-      setParams(next, { replace: false });
-    }
   };
 
   const toggleBestseller = () => {
     setBestseller((value) => !value);
-    if (offersOnly) {
-      const next = new URLSearchParams(params);
-      next.delete("offers");
-      setParams(next, { replace: false });
-    }
   };
 
   const selectCuisine = (name: string) => {
@@ -410,7 +395,7 @@ export function HomePage() {
           <section aria-label="Top restaurant chains" className="pt-7">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-[22px] font-bold tracking-[-0.02em] text-ink sm:text-[24px]">
-                Top restaurant chains in Bengaluru
+                Top restaurant chains in {location.city}
               </h2>
               <ScrollArrows label="top restaurant chains" onScroll={(direction) => scrollRow(chainsRef, direction)} />
             </div>
@@ -429,8 +414,11 @@ export function HomePage() {
         {/* restaurant listing */}
         <section aria-label="Restaurants" className="pt-7">
           <h1 className="text-[22px] font-bold tracking-[-0.02em] text-ink sm:text-[24px]">
-            Restaurants with online food delivery in Bengaluru
+            Restaurants with online food delivery in {location.city}
           </h1>
+          <p className="mt-1.5 text-sm text-smoke">
+            Showing kitchens that deliver to {location.area || location.city}, {location.city}
+          </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2.5">
             <label
@@ -610,7 +598,7 @@ export function HomePage() {
                 </button>
               ))}
             </div>
-            <p className="mt-4 text-xs text-smoke/80">© 2026 Zaika · Bengaluru</p>
+            <p className="mt-4 text-xs text-smoke/80">© 2026 Zaika · {location.city}</p>
           </div>
         </div>
       </footer>

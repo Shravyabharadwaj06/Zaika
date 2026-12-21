@@ -136,6 +136,9 @@ class BillLine(BaseModel):
 class Bill(BaseModel):
     lines: list[BillLine] = Field(default_factory=list)
     subtotal: float = 0
+    discount: float = 0
+    offer_code: str | None = None
+    offer_title: str | None = None
     packaging: float = 0
     delivery: float = 0
     platform: float = 0
@@ -143,6 +146,24 @@ class Bill(BaseModel):
     total: float = 0
     free_delivery: bool = False
     currency: str = "INR"
+
+
+# ------------------------------------------------------------------------- offers
+class Offer(BaseModel):
+    code: str
+    title: str
+    subtitle: str = ""
+    description: str = ""
+    discount_type: Literal["flat", "percent"] = "flat"
+    value: float
+    min_order: float = 0
+    max_discount: float | None = None
+    cities: list[str] = Field(default_factory=list)
+    cuisines: list[str] = Field(default_factory=list)
+    restaurant_ids: list[str] = Field(default_factory=list)
+    terms: str = ""
+    badge: str = ""
+    accent: str = "orange"
 
 
 # -------------------------------------------------------------------------- cart
@@ -164,6 +185,7 @@ class Cart(BaseModel):
     session_id: str
     lines: list[CartLine] = Field(default_factory=list)
     bill: Bill = Field(default_factory=Bill)
+    offer: Offer | None = None
     item_count: int = 0
     restaurant_id: str | None = None
     restaurant_name: str | None = None

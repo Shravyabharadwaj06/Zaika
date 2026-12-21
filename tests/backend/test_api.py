@@ -9,8 +9,8 @@ def test_health_reports_provider_nlu_and_fallbacks(client):
     body = client.get("/api/health").json()
     assert body["status"] == "ok"
     assert body["food_provider"]["provider"] == "mock"
-    assert body["food_provider"]["restaurants"] == 15
-    assert body["food_provider"]["menu_items"] >= 100
+    assert body["food_provider"]["restaurants"] == 24
+    assert body["food_provider"]["menu_items"] >= 180
     assert body["nlu"]["stub_available"] is True
     assert set(body["fallbacks"]) == {
         "low_confidence", "model_down", "asr_empty", "mcp_unavailable", "payment",
@@ -19,7 +19,7 @@ def test_health_reports_provider_nlu_and_fallbacks(client):
 
 def test_catalogue_endpoints(client):
     restaurants = client.get("/api/restaurants").json()
-    assert len(restaurants) == 15
+    assert len(restaurants) == 24
     assert {"id", "name", "area", "cuisines", "rating", "delivery_time_min", "cost_for_two"} <= set(restaurants[0])
 
     south = client.get("/api/restaurants", params={"cuisine": "South Indian"}).json()

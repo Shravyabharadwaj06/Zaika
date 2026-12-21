@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import deps
 from .config import get_settings
 from .nlu.client import nlu_client
-from .routers import cart, orders, restaurants, session, voice, ws
+from .routers import cart, offers, orders, profile, restaurants, session, voice, ws
 from .voice import asr, tts
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -35,6 +35,8 @@ app.add_middleware(
 app.include_router(session.router)
 app.include_router(voice.router)
 app.include_router(restaurants.router)
+app.include_router(profile.router)
+app.include_router(offers.router)
 app.include_router(cart.router)
 app.include_router(orders.router)
 app.include_router(ws.router)

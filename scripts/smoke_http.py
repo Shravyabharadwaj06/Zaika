@@ -79,17 +79,42 @@ def main() -> None:
     expect(health.get("status") == "ok", "health status is ok")
     provider = health.get("food_provider") or {}
     expect(provider.get("provider") == "mock", "food provider is mock")
-    expect(provider.get("restaurants") == 15, "15 restaurants loaded")
+    expect(provider.get("restaurants") == 24, "24 restaurants loaded")
     expect(health.get("nlu", {}).get("stub_available") is True, "rule-based NLU fallback available")
 
     restaurants = request("GET", f"{BACKEND}/api/restaurants")[1]
-    expect(isinstance(restaurants, list) and len(restaurants) == 15, "GET /api/restaurants returns 15 items")
+    expect(isinstance(restaurants, list) and len(restaurants) == 24, "GET /api/restaurants returns 24 items")
+
+    status, locations = request("GET", f"{BACKEND}/api/locations")
+    cities = locations.get("cities", []) if isinstance(locations, dict) else []
+    expect(
+        status == 200 and {city.get("name") for city in cities} == {
+            "Bengaluru", "Mysuru", "Mangaluru", "Hubballi-Dharwad",
+        },
+        "GET /api/locations returns four serviceable cities",
+    )
+    status, mysuru = request("GET", f"{BACKEND}/api/restaurants?city=Mysuru")
+    expect(
+        status == 200 and isinstance(mysuru, list) and len(mysuru) == 3
+        and all(item.get("city") == "Mysuru" for item in mysuru),
+        "city filter returns the three Mysuru restaurants",
+    )
+    status, offers = request("GET", f"{BACKEND}/api/offers?city=Bengaluru")
+    offer_rows = offers.get("offers", []) if isinstance(offers, dict) else []
+    expect(
+        status == 200 and len(offer_rows) >= 4 and all(row.get("code") for row in offer_rows),
+        "offers endpoint returns live codes for Bengaluru",
+    )
 
     status, session = request("POST", f"{BACKEND}/api/session", {"language": "en"})
     expect(status == 200 and isinstance(session, dict), "POST /api/session starts a session")
     assert isinstance(session, dict)
     session_id = session["session_id"]
     expect(bool(session.get("greeting")), "greeting is non-empty")
+    expect(
+        (session.get("location") or {}).get("city") == "Bengaluru",
+        "new session starts at the saved default location",
+    )
 
     # Replay the English happy path over the real voice-turn endpoint.
     turns: list[tuple[str, str | None]] = [

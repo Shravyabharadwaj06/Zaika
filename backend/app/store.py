@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .config import get_settings
-from .schemas import Address, Bill, CartLine, Order, OrderStatus
+from .schemas import Address, Bill, CartLine, Order, OrderStatus, User
 
 STAGES: tuple[tuple[str, str], ...] = (
     ("confirmed", "Order confirmed"),
@@ -182,6 +182,65 @@ class OrderStore:
         return [self._to_order(row) for row in rows]
 
 
+class ProfileStore:
+    """SQLite-backed profile/address overrides layered over the seed users file."""
+
+    def __init__(self, db_path: Path) -> None:
+        self.db_path = Path(db_path)
+        self._lock = threading.Lock()
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._init_schema()
+
+    @contextmanager
+    def _connect(self):
+        conn = sqlite3.connect(self.db_path, timeout=10)
+        conn.row_factory = sqlite3.Row
+        try:
+            yield conn
+            conn.commit()
+        finally:
+            conn.close()
+
+    def _init_schema(self) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS profiles (
+                    user_id TEXT PRIMARY KEY,
+                    data_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+                """
+            )
+
+    def get(self, user_id: str) -> dict | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT data_json FROM profiles WHERE user_id = ?", (user_id,)).fetchone()
+        if not row:
+            return None
+        try:
+            return json.loads(row["data_json"])
+        except json.JSONDecodeError:
+            return None
+
+    def save(self, user: User) -> None:
+        updated_at = datetime.now(timezone.utc).isoformat()
+        payload = user.model_dump(mode="json")
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO profiles (user_id, data_json, updated_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(user_id) DO UPDATE SET data_json = excluded.data_json, updated_at = excluded.updated_at
+                """,
+                (user.id, json.dumps(payload), updated_at),
+            )
+
+    def reset(self, user_id: str) -> None:
+        with self._lock, self._connect() as conn:
+            conn.execute("DELETE FROM profiles WHERE user_id = ?", (user_id,))
+
+
 def _resolve_db_path() -> Path:
     url = os.getenv("DATABASE_URL", get_settings().database_url or "sqlite:///./zaika.db")
     if url.startswith("sqlite:///"):
@@ -194,3 +253,4 @@ def _resolve_db_path() -> Path:
 
 
 order_store = OrderStore(_resolve_db_path())
+profile_store = ProfileStore(_resolve_db_path())

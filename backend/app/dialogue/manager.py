@@ -17,8 +17,9 @@ from dataclasses import dataclass, field
 
 from ..config import get_settings
 from ..i18n import join, money, normalize_language, t
-from ..pricing import bill_to_speech, compute_bill
+from ..pricing import bill_to_speech
 from ..providers.base import FoodProvider, FoodProviderError
+from ..services.session_service import build_cart
 from ..schemas import (
     Address,
     Cart,
@@ -81,24 +82,27 @@ class DialogueManager:
         if session.address_id:
             for address in user.addresses:
                 if address.id == session.address_id:
+                    if session.city and address.city.lower() != session.city.lower():
+                        session.address_id = None
+                        break
+                    session.city = address.city
+                    session.area = address.area
                     return address
-        for address in user.addresses:
-            if address.is_default:
-                session.address_id = address.id
-                return address
-        session.address_id = user.addresses[0].id
-        return user.addresses[0]
+        candidates = [
+            address
+            for address in user.addresses
+            if not session.city or address.city.lower() == session.city.lower()
+        ]
+        if not candidates:
+            return None
+        chosen = next((address for address in candidates if address.is_default), candidates[0])
+        session.address_id = chosen.id
+        session.city = chosen.city
+        session.area = chosen.area
+        return chosen
 
     def _cart(self, session: Session) -> Cart:
-        bill = compute_bill(session.cart)
-        return Cart(
-            session_id=session.id,
-            lines=session.cart,
-            bill=bill,
-            item_count=sum(line.quantity for line in session.cart),
-            restaurant_id=session.cart[0].restaurant_id if session.cart else None,
-            restaurant_name=session.cart[0].restaurant_name if session.cart else None,
-        )
+        return build_cart(session, self.provider)
 
     def _cart_event(self, session: Session) -> UIEvent:
         return UIEvent(type="cart", payload={"cart": self._cart(session).model_dump(mode="json")})
@@ -313,6 +317,7 @@ class DialogueManager:
             cuisine=query.get("cuisine"),
             restaurant_id=query.get("restaurant"),
             limit=3,
+            city=session.city,
         )
         session.options = options
         session.stage = "options"
@@ -501,6 +506,7 @@ class DialogueManager:
             # single-restaurant demo rule: switching restaurant resets the cart
             if session.cart and session.cart[0].restaurant_id != selected.item.restaurant_id:
                 session.cart = []
+                session.offer_code = None
                 notes = t("new_restaurant_note", language) + " "
             line = next((line for line in session.cart if line.item_id == selected.item.id), None)
             if line:
@@ -741,6 +747,7 @@ class DialogueManager:
                 lines=session.cart,
                 address=address,
                 payment_mode=session.payment_mode,
+                offer=cart.offer,
             )
         except FoodProviderError as exc:
             logger.exception("Order placement failed: %s", exc)
@@ -760,6 +767,7 @@ class DialogueManager:
         session.stage = "placed"
         session.last_question = None
         session.cart = []
+        session.offer_code = None
         session.payment_mode = None
         session.address_confirmed = False
         session.over_budget_ack = False
@@ -886,6 +894,9 @@ class DialogueManager:
             for line in order.items
         ]
         session.address_id = order.address.id
+        session.city = order.address.city
+        session.area = order.address.area
+        session.offer_code = None
         session.address_confirmed = True
         session.payment_mode = order.payment_mode
         session.stage = "confirm"
