@@ -11,6 +11,20 @@ Zaika is a multilingual, voice-first food ordering assistant built into a Swiggy
 
 ---
 
+## Live deployment
+
+Deployed from the CLI: backend + model on Render, frontend on Vercel.
+
+| Piece | URL | Notes |
+|---|---|---|
+| Frontend (Vercel) | https://zaika-frontend-six.vercel.app | Swiggy-style UI, `VITE_API_BASE=https://zaika-backend-8i8y.onrender.com`, SPA rewrites from `frontend/vercel.json` |
+| Backend (Render) | https://zaika-backend-8i8y.onrender.com/api/health | Root dir `backend`, mock catalogue (15 restaurants / 112 items), ephemeral SQLite. `NLU_FORCE_STUB=1` because no Gemini key is configured |
+| Model (Render) | https://zaika-model.onrender.com/health | Root dir `ml`; reachable, reports `gemini_configured: false` until `GEMINI_API_KEY` + `GEMINI_MODEL` are set |
+
+Render free instances spin down when idle, so the first request after a pause can take ~30–60 s. Verified live: `BACKEND_URL=https://zaika-backend-8i8y.onrender.com python scripts/smoke_http.py` completes a full order, and the Vercel app loads the catalogue and returns order options from the voice panel.
+
+---
+
 ## What is in this repo
 
 Person A ("Swiggy Voice" playbook) shipped the complete product surface around Person B's NLU model:
@@ -204,4 +218,5 @@ Follow [`docs/demo-script.md`](docs/demo-script.md) for a 3–5 minute walkthrou
 - Server-side ASR/TTS adapters are wired for Sarvam/Bhashini but were exercised only with the browser fallback (no provider keys available). Live keys + a quick smoke test are the next step.
 - The `swiggy_mcp` provider is an adapter behind the same `FoodProvider` interface; it was not tested against a live Swiggy MCP server, so the demo uses `mock`.
 - Person B's `/predict` was validated through its own tests and contract; end-to-end Gemini accuracy depends on `GEMINI_API_KEY` and `GEMINI_MODEL`.
-- Cloud deployment (`render.yaml` + `frontend/vercel.json` are provided) has not been executed in this environment — no Render/Vercel accounts were connected — and the backup demo video still needs to be recorded.
+- Live deployment uses `NLU_FORCE_STUB=1`: Person B's model service is deployed and reachable at `https://zaika-model.onrender.com`, but without `GEMINI_API_KEY` it runs its own `rule-based-fallback`, which misread bare quantity replies in live testing — add the Gemini key/model env vars and set `NLU_FORCE_STUB=false` on Render to enable it end-to-end.
+- The backup demo video still needs to be recorded.
