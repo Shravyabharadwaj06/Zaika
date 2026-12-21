@@ -1,0 +1,54 @@
+{
+  "name": "11_veg_filter",
+  "description": "Vegetarian biryani search returns only veg options.",
+  "language": "en",
+  "turns": [
+    {
+      "text": "veg biryani",
+      "expect": {
+        "intent": "search_food",
+        "stage": "options",
+        "reply_contains": [
+          "Veg Dum Biryani",
+          "Paneer Tikka Biryani"
+        ]
+      }
+    },
+    {
+      "text": "first",
+      "expect": {
+        "intent": "select_option",
+        "stage": "quantity"
+      }
+    },
+    {
+      "text": "1",
+      "expect": {
+        "intent": "set_quantity",
+        "stage": "payment"
+      }
+    },
+    {
+      "text": "cod",
+      "expect": {
+        "intent": "choose_payment",
+        "stage": "address"
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_address",
+        "stage": "confirm"
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_order",
+        "stage": "placed",
+        "order": true
+      }
+    }
+  ]
+}

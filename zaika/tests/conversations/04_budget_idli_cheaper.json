@@ -1,0 +1,84 @@
+{
+  "name": "04_budget_idli_cheaper",
+  "description": "Budget search, correction to the cheaper option, over-budget warning needs a second yes.",
+  "language": "en",
+  "turns": [
+    {
+      "text": "idli under 100",
+      "expect": {
+        "intent": "search_food",
+        "stage": "options",
+        "ask": "select_option",
+        "reply_contains": [
+          "Within 100 rupees"
+        ]
+      }
+    },
+    {
+      "text": "no, the cheaper one",
+      "expect": {
+        "stage": "quantity",
+        "ask": "quantity",
+        "reply_contains": [
+          "40"
+        ]
+      }
+    },
+    {
+      "text": "3",
+      "expect": {
+        "intent": "set_quantity",
+        "stage": "payment",
+        "ask": "payment",
+        "cart_empty": false,
+        "reply_contains": [
+          "Added 3 x",
+          "183"
+        ]
+      }
+    },
+    {
+      "text": "upi",
+      "expect": {
+        "intent": "choose_payment",
+        "stage": "address",
+        "ask": "confirm_address"
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_address",
+        "stage": "confirm",
+        "ask": "confirm_order",
+        "reply_contains": [
+          "Food",
+          "packaging",
+          "delivery",
+          "platform fee",
+          "taxes"
+        ]
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_order",
+        "stage": "confirm",
+        "ask": "confirm_order",
+        "order": false,
+        "reply_contains": [
+          "over your 100 rupee budget"
+        ]
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_order",
+        "stage": "placed",
+        "order": true
+      }
+    }
+  ]
+}

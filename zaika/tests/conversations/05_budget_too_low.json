@@ -1,0 +1,45 @@
+{
+  "name": "05_budget_too_low",
+  "description": "No biryani fits 150 rupees; accepting the offer raises the budget.",
+  "language": "en",
+  "turns": [
+    {
+      "text": "biryani under 150",
+      "expect": {
+        "intent": "search_food",
+        "stage": "idle",
+        "ask": null,
+        "cart_empty": true,
+        "reply_contains": [
+          "budget"
+        ]
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "stage": "options",
+        "ask": "select_option",
+        "order": false,
+        "cart_empty": true
+      }
+    },
+    {
+      "text": "first",
+      "expect": {
+        "intent": "select_option",
+        "stage": "quantity",
+        "ask": "quantity"
+      }
+    },
+    {
+      "text": "cancel",
+      "expect": {
+        "intent": "cancel",
+        "stage": "idle",
+        "cart_empty": true,
+        "order": false
+      }
+    }
+  ]
+}

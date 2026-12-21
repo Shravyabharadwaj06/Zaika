@@ -1,0 +1,71 @@
+{
+  "name": "14_kannada_refine_veg",
+  "description": "Kannada search refined with a veg-only constraint.",
+  "language": "kn",
+  "turns": [
+    {
+      "text": "ದೋಸೆ ಬೇಕು",
+      "expect": {
+        "intent": "search_food",
+        "stage": "options",
+        "language": "kn",
+        "ask": "select_option"
+      }
+    },
+    {
+      "text": "veg only",
+      "expect": {
+        "intent": "refine_search",
+        "stage": "options",
+        "language": "kn",
+        "ask": "select_option",
+        "cart_empty": true
+      }
+    },
+    {
+      "text": "ಎರಡನೇ",
+      "expect": {
+        "intent": "select_option",
+        "stage": "quantity",
+        "language": "kn",
+        "ask": "quantity"
+      }
+    },
+    {
+      "text": "ಒಂದು",
+      "expect": {
+        "intent": "set_quantity",
+        "stage": "payment",
+        "language": "kn",
+        "ask": "payment"
+      }
+    },
+    {
+      "text": "ಯುಪಿಐ",
+      "expect": {
+        "intent": "choose_payment",
+        "stage": "address",
+        "language": "kn",
+        "ask": "confirm_address"
+      }
+    },
+    {
+      "text": "ಹೌದು",
+      "expect": {
+        "intent": "confirm_address",
+        "stage": "confirm",
+        "language": "kn",
+        "ask": "confirm_order"
+      }
+    },
+    {
+      "text": "ಹೌದು",
+      "expect": {
+        "intent": "confirm_order",
+        "stage": "placed",
+        "language": "kn",
+        "order": true
+      }
+    }
+  ]
+}

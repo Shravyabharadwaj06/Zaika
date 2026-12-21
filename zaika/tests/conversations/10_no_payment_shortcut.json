@@ -1,0 +1,77 @@
+{
+  "name": "10_no_payment_shortcut",
+  "description": "Saying yes before choosing a payment mode must not place the order.",
+  "language": "en",
+  "turns": [
+    {
+      "text": "biryani",
+      "expect": {
+        "intent": "search_food",
+        "stage": "options"
+      }
+    },
+    {
+      "text": "second",
+      "expect": {
+        "intent": "select_option",
+        "stage": "quantity",
+        "reply_contains": [
+          "Veg Dum Biryani"
+        ]
+      }
+    },
+    {
+      "text": "1",
+      "expect": {
+        "intent": "set_quantity",
+        "stage": "payment",
+        "ask": "payment"
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "stage": "payment",
+        "ask": "payment",
+        "order": false
+      }
+    },
+    {
+      "text": "upi",
+      "expect": {
+        "intent": "choose_payment",
+        "stage": "address",
+        "ask": "confirm_address"
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_address",
+        "stage": "confirm",
+        "ask": "confirm_order",
+        "order": false
+      }
+    },
+    {
+      "text": "no",
+      "expect": {
+        "intent": "refine_search",
+        "stage": "confirm",
+        "ask": "confirm_order",
+        "order": false,
+        "reply_contains": [
+          "What should I change"
+        ]
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_order",
+        "stage": "placed",
+        "order": true
+      }
+    }
+  ]
+}

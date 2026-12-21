@@ -1,0 +1,38 @@
+{
+  "name": "17_unknown_item_then_search",
+  "description": "Unknown dish gets a clarifying question; a real dish works.",
+  "language": "en",
+  "turns": [
+    {
+      "text": "sushi",
+      "expect": {
+        "intent": "unknown",
+        "stage": "idle",
+        "order": false,
+        "cart_empty": true,
+        "reply_contains": [
+          "?"
+        ]
+      }
+    },
+    {
+      "text": "pizza",
+      "expect": {
+        "intent": "search_food",
+        "stage": "options",
+        "reply_contains": [
+          "Pizza"
+        ],
+        "cart_empty": true
+      }
+    },
+    {
+      "text": "cancel",
+      "expect": {
+        "intent": "cancel",
+        "stage": "idle",
+        "cart_empty": true
+      }
+    }
+  ]
+}

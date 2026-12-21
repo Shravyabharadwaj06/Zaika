@@ -1,0 +1,64 @@
+{
+  "name": "16_payment_changed_mid_flow",
+  "description": "Change payment from UPI to cash on delivery before confirming.",
+  "language": "en",
+  "turns": [
+    {
+      "text": "idli",
+      "expect": {
+        "intent": "search_food",
+        "stage": "options"
+      }
+    },
+    {
+      "text": "first",
+      "expect": {
+        "intent": "select_option",
+        "stage": "quantity"
+      }
+    },
+    {
+      "text": "2",
+      "expect": {
+        "intent": "set_quantity",
+        "stage": "payment",
+        "ask": "payment"
+      }
+    },
+    {
+      "text": "upi",
+      "expect": {
+        "intent": "choose_payment",
+        "stage": "address",
+        "ask": "confirm_address"
+      }
+    },
+    {
+      "text": "cod",
+      "expect": {
+        "intent": "choose_payment",
+        "stage": "address",
+        "ask": "confirm_address",
+        "events_include": [
+          "payment"
+        ]
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_address",
+        "stage": "confirm",
+        "ask": "confirm_order"
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_order",
+        "stage": "placed",
+        "order": true
+      }
+    }
+  ]
+}

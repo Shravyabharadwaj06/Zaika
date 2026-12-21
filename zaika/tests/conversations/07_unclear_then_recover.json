@@ -1,0 +1,70 @@
+{
+  "name": "07_unclear_then_recover",
+  "description": "Unclear utterance triggers a clarifying question; the user then recovers.",
+  "language": "en",
+  "turns": [
+    {
+      "text": "asdkjh qwe",
+      "expect": {
+        "intent": "unknown",
+        "stage": "idle",
+        "order": false,
+        "reply_contains": [
+          "Sorry"
+        ],
+        "events_include": [
+          "low_confidence"
+        ]
+      }
+    },
+    {
+      "text": "idli",
+      "expect": {
+        "intent": "search_food",
+        "stage": "options",
+        "ask": "select_option",
+        "cart_empty": true
+      }
+    },
+    {
+      "text": "first one",
+      "expect": {
+        "intent": "select_option",
+        "stage": "quantity",
+        "ask": "quantity"
+      }
+    },
+    {
+      "text": "1",
+      "expect": {
+        "intent": "set_quantity",
+        "stage": "payment",
+        "ask": "payment"
+      }
+    },
+    {
+      "text": "upi",
+      "expect": {
+        "intent": "choose_payment",
+        "stage": "address",
+        "ask": "confirm_address"
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_address",
+        "stage": "confirm",
+        "ask": "confirm_order"
+      }
+    },
+    {
+      "text": "yes",
+      "expect": {
+        "intent": "confirm_order",
+        "stage": "placed",
+        "order": true
+      }
+    }
+  ]
+}

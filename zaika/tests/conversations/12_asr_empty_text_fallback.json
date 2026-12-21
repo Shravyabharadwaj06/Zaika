@@ -1,0 +1,28 @@
+{
+  "name": "12_asr_empty_text_fallback",
+  "description": "Empty ASR result asks the user to repeat and offers text input.",
+  "language": "en",
+  "turns": [
+    {
+      "audio_base64": "AAAA",
+      "expect": {
+        "needs_text_input": true,
+        "stage": "idle",
+        "order": false,
+        "cart_empty": true,
+        "events_include": [
+          "input_mode"
+        ]
+      }
+    },
+    {
+      "text": "idli",
+      "expect": {
+        "intent": "search_food",
+        "stage": "options",
+        "ask": "select_option",
+        "needs_text_input": false
+      }
+    }
+  ]
+}

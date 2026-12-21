@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "id": "user-demo-1",
+    "name": "Divya",
+    "phone": "+919876543210",
+    "preferred_language": "kn",
+    "addresses": [
+      {
+        "id": "addr-home",
+        "label": "Home",
+        "line1": "Flat 302, Sri Krishna Residency",
+        "line2": "12th Main, Indiranagar",
+        "area": "Indiranagar",
+        "city": "Bengaluru",
+        "pincode": "560038",
+        "is_default": true
+      },
+      {
+        "id": "addr-college",
+        "label": "College",
+        "line1": "Block C, RV College of Engineering",
+        "line2": "Mysore Road",
+        "area": "Rajarajeshwari Nagar",
+        "city": "Bengaluru",
+        "pincode": "560059",
+        "is_default": false
+      }
+    ]
+  }
+]

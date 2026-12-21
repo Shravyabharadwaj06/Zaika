@@ -1,0 +1,82 @@
+{
+  "name": "06_language_switch_en_to_kn",
+  "description": "Start in English, switch to Kannada by voice, and finish the order in Kannada.",
+  "language": "en",
+  "turns": [
+    {
+      "text": "show me dosa",
+      "expect": {
+        "intent": "search_food",
+        "stage": "options",
+        "language": "en",
+        "ask": "select_option"
+      }
+    },
+    {
+      "text": "kannada",
+      "expect": {
+        "language": "kn",
+        "stage": "options",
+        "ask": "select_option",
+        "reply_contains": [
+          "ಕನ್ನಡ"
+        ]
+      }
+    },
+    {
+      "text": "ಮೊದಲನೇ",
+      "expect": {
+        "intent": "select_option",
+        "stage": "quantity",
+        "language": "kn",
+        "ask": "quantity"
+      }
+    },
+    {
+      "text": "ಎರಡು",
+      "expect": {
+        "intent": "set_quantity",
+        "stage": "payment",
+        "language": "kn",
+        "ask": "payment"
+      }
+    },
+    {
+      "text": "ಹೌದು",
+      "expect": {
+        "intent": "confirm_order",
+        "stage": "payment",
+        "language": "kn",
+        "ask": "payment",
+        "order": false
+      }
+    },
+    {
+      "text": "ಯುಪಿಐ",
+      "expect": {
+        "intent": "choose_payment",
+        "stage": "address",
+        "language": "kn",
+        "ask": "confirm_address"
+      }
+    },
+    {
+      "text": "ಹೌದು",
+      "expect": {
+        "intent": "confirm_address",
+        "stage": "confirm",
+        "language": "kn",
+        "ask": "confirm_order"
+      }
+    },
+    {
+      "text": "ಹೌದು",
+      "expect": {
+        "intent": "confirm_order",
+        "stage": "placed",
+        "language": "kn",
+        "order": true
+      }
+    }
+  ]
+}
