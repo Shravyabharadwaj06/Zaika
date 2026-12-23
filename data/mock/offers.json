@@ -41,7 +41,9 @@
     "min_order": 299,
     "max_discount": 100,
     "cities": [],
-    "cuisines": ["Biryani"],
+    "cuisines": [
+      "Biryani"
+    ],
     "restaurant_ids": [],
     "terms": "Minimum item total ₹299 at a restaurant serving Biryani. 20% off up to ₹100.",
     "badge": "Biryani special",
@@ -57,7 +59,9 @@
     "min_order": 149,
     "max_discount": 30,
     "cities": [],
-    "cuisines": ["South Indian"],
+    "cuisines": [
+      "South Indian"
+    ],
     "restaurant_ids": [],
     "terms": "Minimum item total ₹149 at a restaurant serving South Indian food.",
     "badge": "Breakfast pick",
@@ -72,7 +76,9 @@
     "value": 40,
     "min_order": 249,
     "max_discount": 40,
-    "cities": ["Mysuru"],
+    "cities": [
+      "Mysuru"
+    ],
     "cuisines": [],
     "restaurant_ids": [],
     "terms": "Minimum item total ₹249 on orders from restaurants in Mysuru.",
@@ -89,7 +95,10 @@
     "min_order": 399,
     "max_discount": 90,
     "cities": [],
-    "cuisines": ["Coastal", "Seafood"],
+    "cuisines": [
+      "Coastal",
+      "Seafood"
+    ],
     "restaurant_ids": [],
     "terms": "Minimum item total ₹399 at a Coastal or Seafood restaurant. 15% off up to ₹90.",
     "badge": "Coastal special",

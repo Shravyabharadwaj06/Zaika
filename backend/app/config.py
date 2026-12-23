@@ -58,7 +58,7 @@ class Settings:
     swiggy_mcp_url: str = ""
     swiggy_mcp_token: str = ""
 
-    # --- NLU (Person B's model service) ---
+    # --- NLU model service ---
     nlu_url: str = ""
     nlu_timeout_seconds: float = 0
     nlu_min_confidence: float = 0

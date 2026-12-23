@@ -35,7 +35,7 @@ Zaika is a voice-first, multilingual food ordering app. This document describes 
         ▼                     ▼                      ▼
 ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐
 │ ml/serving :8001 │  │ Swiggy MCP       │  │ zaika.db         │
-│ (Person B,       │  │ (optional, needs │  │ orders table     │
+│ (NLU service,     │  │ (optional, needs │  │ orders table     │
 │  Gemini NLU)     │  │  partner access) │  │ (DATABASE_URL)   │
 └──────────────────┘  └──────────────────┘  └──────────────────┘
         ▲
@@ -48,7 +48,7 @@ Zaika is a voice-first, multilingual food ordering app. This document describes 
 
 - **Frontend** (`frontend/src`) — see [`../frontend/README.md`](../frontend/README.md).
 - **Backend** (`backend/app`) — see [`../backend/README.md`](../backend/README.md).
-- **Model service** (`ml/serving`, Person B) — FastAPI `/predict` + `/health`; contract frozen in [`intent-schema.md`](intent-schema.md).
+- **Model service** (`ml/serving`) — FastAPI `/predict` + `/health`; contract frozen in [`intent-schema.md`](intent-schema.md).
 - **Data layer** — `data/mock` is loaded by the mock provider; sessions/carts are in process memory; placed orders and their tracking timeline are persisted in SQLite by `store.py`. The Swiggy MCP provider, if enabled, owns orders on its side.
 
 ## 2. Flows

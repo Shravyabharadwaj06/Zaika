@@ -1,6 +1,6 @@
 # API Contract
 
-This file describes both halves of the system: Person B's model service (`ml/serving`) and Person A's backend (`backend/app`). Intent and slot names are frozen in [`intent-schema.md`](intent-schema.md); both sides must match exactly.
+This file describes both halves of the system: the NLU model service (`ml/serving`) and the backend (`backend/app`). Intent and slot names are frozen in [`intent-schema.md`](intent-schema.md); both sides must match exactly.
 
 - Backend base URL (dev): `http://127.0.0.1:8000` — interactive docs at `/docs`
 - Model base URL (dev): `http://127.0.0.1:8001`
@@ -8,7 +8,7 @@ This file describes both halves of the system: Person B's model service (`ml/ser
 
 ---
 
-## Model service (owned by Person B, `ml/serving`)
+## Model service (`ml/serving`)
 
 ### POST /predict
 Request fields: `text`, `language_hint`, `state` (current_dish, budget, cart, last_question)
@@ -21,7 +21,7 @@ Backend usage (`backend/app/nlu/client.py`): posts to `{NLU_URL}/predict` with `
 
 ---
 
-## Backend (owned by Person A)
+## Backend (`backend/app`)
 
 ### Endpoint summary
 

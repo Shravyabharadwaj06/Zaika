@@ -1,4 +1,4 @@
-"""NLU client fallback: Person B's /predict first, rule-based stub when it is down."""
+"""NLU client fallback: use the NLU service's /predict first, rule-based stub when it is down."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ def test_model_predict_response_is_used_when_reachable(monkeypatch):
     assert result.slots.dish == "dosa"
     assert result.confidence == 0.93
     assert captured["url"] == "http://model.test/predict"
-    # the contract request fields sent to Person B's service
+    # the contract request fields sent to the NLU model service
     assert set(captured["json"]) == {"text", "language_hint", "state"}
     assert set(captured["json"]["state"]) == {"current_dish", "budget", "cart", "last_question"}
 

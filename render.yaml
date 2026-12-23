@@ -1,4 +1,4 @@
-# Render Blueprint: backend API + Person B's NLU model service.
+# Render Blueprint: backend API + the NLU model service.
 # Frontend is deployed separately on Vercel (see README "Deploy").
 # Create via Render Dashboard -> New -> Blueprint -> select this repository.
 services:

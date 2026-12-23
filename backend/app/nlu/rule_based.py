@@ -1,6 +1,6 @@
 """Rule-based NLU stub.
 
-It returns exactly the same JSON contract as Person B's model
+It returns exactly the same JSON contract as the NLU model
 (`intent`, `slots`, `confidence`, `language`) so the product is never blocked by
 the model service. It doubles as the runtime fallback when `/predict` is down.
 

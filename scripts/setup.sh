@@ -24,7 +24,7 @@ echo "==> Installing backend dependencies"
 "$VENV_PY" -m pip install --upgrade pip >/dev/null
 "$VENV_PY" -m pip install -r backend/requirements.txt
 
-# The same virtualenv is used to run Person B's ml/serving API (it only needs
+# The same virtualenv is used to run the `ml/serving` NLU service (it only needs
 # fastapi, uvicorn, pydantic, python-dotenv and google-genai).
 if [ -f ml/requirements.txt ]; then
   echo "==> Installing model-serving dependencies into backend/.venv"

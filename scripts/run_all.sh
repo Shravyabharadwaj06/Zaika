@@ -37,7 +37,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-# 1) Person B's model service (ml/serving) on :8001. Skipped if its deps are
+# 1) NLU model service (ml/serving) on :8001. Skipped if its deps are
 # not installed; the backend then falls back to the rule-based NLU stub.
 if [ "${SKIP_MODEL:-0}" != "1" ] && "$PY" -c "import google.genai" >/dev/null 2>&1; then
   echo "==> Starting model service on http://127.0.0.1:${MODEL_PORT}"
