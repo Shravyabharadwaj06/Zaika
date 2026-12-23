@@ -275,6 +275,11 @@ Free Render SQLite storage is ephemeral; attach a persistent disk or set an exte
 3. Run the backend tests, NLU tests and frontend build before opening a pull request.
 4. Describe what changed, how it was tested, and any contract impact in the PR.
 
+## Credits
+
+- Food photography: Wikimedia Commons contributors — individual titles, authors and licenses are listed in [`frontend/public/food/CREDITS.md`](frontend/public/food/CREDITS.md).
+- Built with React, Vite, Tailwind CSS, FastAPI and SQLite. Optional integrations: Google Gemini, Sarvam AI, Bhashini and the Swiggy MCP provider.
+
 ## License
 
 Released under the [MIT License](LICENSE).
