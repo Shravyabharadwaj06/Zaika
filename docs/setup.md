@@ -1,6 +1,6 @@
 # Setup
 
-Zaika runs out of the box **without any API keys**: the backend uses its rule-based NLU fallback, mock food data and browser speech, and the frontend works fully by typing or clicking. Keys add Person B's Gemini model, Sarvam/Bhashini speech, and (optionally) Swiggy MCP.
+Zaika runs out of the box **without any API keys**: the backend uses its rule-based NLU fallback, mock food data and browser speech, and the frontend works fully by typing or clicking. Keys add the Gemini-backed NLU model, Sarvam/Bhashini speech, and (optionally) Swiggy MCP.
 
 ## Prerequisites
 
@@ -19,7 +19,7 @@ This does:
 
 1. Copies `.env.example` → `.env` if missing.
 2. Creates `backend/.venv` and installs `backend/requirements.txt`.
-3. Installs `ml/requirements.txt` into the same venv (used only to run Person B's `ml/serving` locally; `ml/` source is not modified).
+3. Installs `ml/requirements.txt` into the same venv so the `ml/serving` NLU service can run locally.
 4. Runs `npm install` in `frontend/`.
 
 Then start everything:
@@ -47,7 +47,7 @@ python3 -m venv backend/.venv
 backend/.venv/bin/python -m pip install -r backend/requirements.txt -r ml/requirements.txt
 (cd frontend && npm install)
 
-# 1) model service — optional (Person B's ml/serving)
+# 1) NLU model service — optional
 cd ml && ../backend/.venv/bin/python -m uvicorn serving.main:app --host 0.0.0.0 --port 8001
 
 # 2) backend
@@ -67,7 +67,7 @@ cd backend && NLU_FORCE_STUB=true .venv/bin/python -m uvicorn app.main:app --por
 
 Turns report `nlu_source: "stub"`. If you simply don't start the model and leave `NLU_FORCE_STUB=false`, turns report `nlu_source: "stub_fallback"` after a quick connection error — same behaviour, different label.
 
-### Running with Person B's Gemini model
+### Running with the Gemini-backed NLU model
 
 1. Put `GEMINI_API_KEY=…` and `GEMINI_MODEL=…` into `.env` (or export them).
 2. Start `ml/` on port 8001 (command above, or `scripts/run_all.sh`).
@@ -88,7 +88,7 @@ docker compose up --build
 |---|---|---|
 | `frontend` | 5173 | Vite dev server (`VITE_DEV_BACKEND=http://backend:8000`) |
 | `backend` | 8000 | `DATA_DIR=/app/data/mock` (read-only mount of `./data/mock`), SQLite in named volume `zaika-data` at `/data/zaika.db`, `NLU_URL=http://model:8001` |
-| `model` | 8001 | Image built from `./ml` (Person B's Dockerfile), env from `.env` |
+| `model` | 8001 | Image built from `./ml`, env from `.env` |
 
 Open http://localhost:5173. For a production-style frontend, run `npm run build` in `frontend/` and serve `dist/` from any static host with `VITE_API_BASE` pointing at the backend origin.
 
@@ -105,7 +105,7 @@ All variables are documented in [`.env.example`](../.env.example). Summary:
 | `DEFAULT_LANGUAGE` | `en` | backend | Session language when none is sent |
 | `FOOD_PROVIDER` | `mock` | backend | `mock` or `swiggy_mcp` |
 | `SWIGGY_MCP_URL`, `SWIGGY_MCP_TOKEN` | empty | backend | Only for `swiggy_mcp`; failure falls back to mock |
-| `NLU_URL` | `http://localhost:8001` | backend | Person B's service |
+| `NLU_URL` | `http://localhost:8001` | backend | NLU model service |
 | `NLU_TIMEOUT_SECONDS` | `6` | backend | Per-request timeout before stub fallback |
 | `NLU_MIN_CONFIDENCE` | `0.55` | backend | Below → clarifying question |
 | `NLU_FORCE_STUB` | `false` | backend | `true` skips the model entirely |
@@ -115,7 +115,7 @@ All variables are documented in [`.env.example`](../.env.example). Summary:
 | `TRACKING_STAGE_SECONDS` | `30` | backend | Demo tracking speed |
 | `VITE_API_BASE`, `VITE_WS_URL` | empty | frontend (build) | Set for split deployments; empty = same origin |
 | `VITE_DEV_BACKEND` | `http://127.0.0.1:8000` | Vite dev proxy | Compose sets `http://backend:8000` |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | empty | `ml/serving` | Person B's model configuration |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | empty | `ml/serving` | NLU model service configuration |
 
 When ASR/TTS providers are unset, `/api/health` reports `asr.provider: "none"` and `tts.provider: "browser"`. Speech output then uses the browser's `speechSynthesis` (`en-IN`, `hi-IN`, `kn-IN` voices when installed).
 
@@ -138,7 +138,7 @@ backend/.venv/bin/python -m pytest tests/backend -q     # 73 passed
 cd frontend && npm run build
 ```
 
-The backend tests set their own temporary SQLite DB, `NLU_FORCE_STUB=1`, and no speech providers (see `tests/backend/conftest.py`), so they never touch your `.env` or the network. Person B's tests live in `ml/tests/` and are run with the same venv from `ml/`:
+The backend tests set their own temporary SQLite DB, `NLU_FORCE_STUB=1`, and no speech providers (see `tests/backend/conftest.py`), so they never touch your `.env` or the network. NLU service tests live in `ml/tests/` and are run with the same venv from `ml/`:
 
 ```bash
 cd ml && ../backend/.venv/bin/python -m pytest -q

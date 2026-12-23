@@ -1,4 +1,4 @@
-"""NLU client: Person B's `/predict` model first, rule-based stub as fallback."""
+"""NLU client: call the NLU service's `/predict` first, with the rule-based stub as fallback."""
 
 from __future__ import annotations
 

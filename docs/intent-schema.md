@@ -1,6 +1,6 @@
 # Intent & Slot Schema (FROZEN CONTRACT)
 
-Changes need approval from Person A and Person B. Update this file in the same PR.
+This is a shared contract: update this file and `api-contract.md` together whenever an intent or slot changes.
 
 ## Intents
 search_food, refine_search, select_option, set_quantity, confirm_order, choose_payment, confirm_address, track_order, cancel, repeat_last_order, unknown

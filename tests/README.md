@@ -2,7 +2,7 @@
 
 Two layers:
 
-## 1. Backend pytest suite — `tests/backend/` (Person A)
+## 1. Backend pytest suite — `tests/backend/`
 
 ```bash
 # from the repo root, after scripts/setup.sh (or using any venv with backend/requirements.txt)
@@ -22,13 +22,13 @@ backend/.venv/bin/python -m pytest tests/backend -q
 
 Note: `tests/backend/` sits at the repo root (shared `tests/` folder) rather than inside `backend/`; `conftest.py` adds `backend/` to `sys.path`.
 
-## 2. Conversation fixtures — `tests/conversations/` (both people)
+## 2. Conversation fixtures — `tests/conversations/`
 
 18 scripted dialogues in JSON covering English, Hindi, Kannada, Hinglish code-mixed, budget changes, corrections, language switch, unclear input, empty ASR, cancellation, repeat-last-order, payment changes and vegetable filtering. See [`conversations/README.md`](conversations/README.md).
 
 ## Manual / live checks
 
 - Frontend: `cd frontend && npm run build` (TypeScript strict + Vite production build).
-- Smoke: `FRONTEND_URL=http://127.0.0.1:5173 BACKEND_URL=http://127.0.0.1:8000 backend/.venv/bin/python scripts/smoke_http.py` checks live HTTP endpoints, or `BACKEND_URL=…` checks a deployed backend. Then open http://localhost:5173 and run the flows in `docs/demo-script.md`.
+- Smoke: `FRONTEND_URL=http://127.0.0.1:5173 BACKEND_URL=http://127.0.0.1:8000 backend/.venv/bin/python scripts/smoke_http.py` checks live HTTP endpoints, or `BACKEND_URL=…` checks a deployed backend. Then open http://localhost:5173 and run the flows in the Demo walkthrough section of the root README.
 - Fallback check: `SKIP_MODEL=1 scripts/run_all.sh` → turns show `nlu_source: "stub_fallback"` and the voice panel shows a "RULE-BASED FALLBACK · MODEL OFFLINE" tag under assistant bubbles.
-- Person B's model tests live under `ml/tests/` and are run separately from `ml/`.
+- Server-side model tests live under `ml/tests/`:

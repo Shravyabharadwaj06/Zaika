@@ -20,4 +20,4 @@ if [ "${1:-}" = "--reset-db" ]; then
   echo "==> Removed local orders database (backend/zaika.db)"
 fi
 
-echo "Mock data is in data/mock/ (restaurants, menus, users, fees)."
+echo "Mock data is in data/mock/ (restaurants, menus, users, fees, locations, offers)."

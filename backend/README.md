@@ -1,4 +1,4 @@
-# Backend (Person A)
+# Backend
 
 FastAPI server that runs the conversation: voice turns, dialogue state machine, city-aware food data, offers, profile/address persistence, cart, checkout, orders and live tracking over REST + WebSocket.
 
@@ -32,7 +32,7 @@ app/
 │   └── factory.py       Picks provider from FOOD_PROVIDER; falls back to mock if MCP is unavailable/broken
 ├── nlu/
 │   ├── rule_based.py    Multilingual fallback NLU (intents + slots), Indic-script safe matching
-│   └── client.py        Calls Person B's POST /predict; timeout, confidence check, health(), stub fallback (source=stub|stub_fallback)
+│   └── client.py        Calls the NLU service's POST /predict; timeout, confidence check, health(), stub fallback (source=stub|stub_fallback)
 ├── dialogue/
 │   ├── session.py       In-memory Session + session_store (cart, offer_code, stage, query, options, payment/address, location city/area, history, last order)
 │   └── manager.py       Dialogue state machine (search, refine, select, quantity, payment, address, bill confirm incl. discount, order, track, cancel, repeat)
