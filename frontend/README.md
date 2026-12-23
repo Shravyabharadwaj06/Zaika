@@ -1,6 +1,6 @@
 # Frontend
 
-React 18 + Vite 5 + TypeScript + Tailwind CSS. Swiggy-style food ordering UI matching Swiggy's current palette (`#ff5200` orange, `#02060c` ink, `#686b78` grey, `#1ba672` rating green), rounded geometric Poppins type, food-photo category circles/cards and large tap targets, with the **Zaika voice panel** docked on Home and a floating mic on every other page. Local food photos live in `public/food/` (credits in `public/food/CREDITS.md`).
+React 18 + Vite 5 + TypeScript + Tailwind CSS. A modern food ordering UI with a warm orange palette (`#ff5200` accent, `#02060c` ink, `#686b78` muted text, `#1ba672` rating green), rounded Poppins typography, food-photo category circles/cards and large tap targets. The **Zaika voice panel** is docked on Home and collapses to a floating mic on every other page. Local food photos live in `public/food/` (credits in `public/food/CREDITS.md`).
 
 ## Run
 

@@ -2,6 +2,17 @@
   "name": "zaika-frontend",
   "private": true,
   "version": "1.0.0",
+  "description": "Zaika — multilingual, voice-first food ordering web app",
+  "homepage": "https://zaika-frontend-six.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Shravyabharadwaj06/Zaika.git",
+    "directory": "frontend"
+  },
+  "bugs": {
+    "url": "https://github.com/Shravyabharadwaj06/Zaika/issues"
+  },
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
